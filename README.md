@@ -83,4 +83,4 @@ Ref: POST_CATEGORIES.category_id > CATEGORIES.category_id
 Ref: SESSIONS.user_id > USER_PROFILES.user_id
 
 ```
-[diagram](images/forum.pdf)
+[diagram](DOCS/forum.pdf)
