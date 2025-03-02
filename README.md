@@ -5,7 +5,7 @@
 
 This document provides a detailed explanation of the database schema for the forum application. The schema is designed to support all required functionality while maintaining data integrity, performance, and security.
 
-`is_deleted` and `is_edited` columns are set specifically for the "advanced features" part of the forum application. This is called Soft delete feature and is useful to keep historical data for analytics. If we decide to not add an analytics feature to the application, hard delete (DELETE query) would be a better approach.
+`is_deleted` and `is_edited` columns are set specifically for the "advanced features" part of the forum application. This is called Soft delete feature and is useful to keep historical data for analytics. If we decide to not add an analytics feature to the application, hard delete (DELETE query) would be a better approach. Same goes for `is_active` column in reactions table.
 
 Triggers will also need to be discussed with the team as `updated_at` columns could be handled in the backend more efficiently.
 
