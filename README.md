@@ -7,19 +7,20 @@ This document provides a detailed explanation of the database schema for the for
 
 is_deleted and is_edited columns are set specifically for the "advanced features" part of the forum application. This is called Soft delete feature and is useful to keep historical data for analytics. If we decide to not add an analytics feature to the application, hard delete (DELETE query) would be a better approach.
 
-The decision to add ON DELETE CASCADE and ON DELETE SET NULL mechanisms in our schema was made for a few key reasons:
+Triggers will also need to be discussed with the team as `updated_at` columns could be handled in the backend more efficiently.
 
-- Security and privacy compliance: 
+The decision to add `ON DELETE CASCADE` and `ON DELETE SET NULL` mechanisms in our schema was made for a few key reasons:
 
+1. Security and privacy compliance: 
 If we need to remove a user's data for security reasons, legal compliance (like GDPR right to be forgotten), or in response to a data breach, these mechanisms ensure we can cleanly remove user identity while preserving forum content structure.
-- Data integrity protection: 
 
+2. Data integrity protection: 
 These constraints prevent orphaned records if a user is ever deleted. Without them, we risk having authentication records pointing to non-existent users, which could create security vulnerabilities or application errors.
-- Breach mitigation: 
 
+3. Breach mitigation: 
 In the event of a compromised account that cannot be recovered, we may need to completely remove the user. These constraints ensure we can do so without manual database intervention, limiting the window of vulnerability.
-- Access control enforcement: 
 
+4. Access control enforcement: 
 If we need to permanently ban a malicious user and remove all their authentication capabilities, the cascade mechanisms ensure all session and auth data is properly cleaned up without leaving potential backdoors.
 
 The cost of including these constraints is essentially zero, while they provide significant security safeguards and ensure we can properly handle user data throughout its lifecycle
