@@ -253,7 +253,6 @@ Example pattern for a note-taking app:
 ```sql
 CREATE TABLE notes (
     id INTEGER PRIMARY KEY,
-    title TEXT NOT NULL,
     content TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP

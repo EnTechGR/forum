@@ -1,7 +1,7 @@
 # Forum Database Schema Documentation
 
 
-![database](database.png)
+![database](./DOCS/database.png)
 
 This document provides a detailed explanation of the database schema for the forum application. The schema is designed to support all required functionality while maintaining data integrity, performance, and security.
 
@@ -110,7 +110,6 @@ CREATE TABLE categories (
 CREATE TABLE posts (
     post_id TEXT PRIMARY KEY,
     user_id TEXT,
-    title TEXT NOT NULL,
     content TEXT NOT NULL,
     is_deleted BOOLEAN DEFAULT 0,
     is_edited BOOLEAN DEFAULT 0,
@@ -128,7 +127,7 @@ CREATE TABLE posts (
 - Soft deletion with `is_deleted` flag allows hiding content without permanent removal (analytics purposes)
 - `is_edited` flag to indicate content has been modified (analytics purposes)
 - Dual timestamps for creation and last update
-- Content and title are required but can be updated
+- Content is required but can be updated
 
 ### Comments Table
 

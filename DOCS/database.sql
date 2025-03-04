@@ -40,7 +40,6 @@ INSERT INTO categories (name) VALUES
 CREATE TABLE posts (
     post_id TEXT PRIMARY KEY,
     user_id TEXT,  -- Can be NULL for deleted users
-    title TEXT NOT NULL,
     content TEXT NOT NULL,
     is_deleted BOOLEAN DEFAULT 0,
     is_edited BOOLEAN DEFAULT 0,
