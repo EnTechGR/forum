@@ -18,7 +18,6 @@ CREATE TABLE sessions (
     user_id TEXT PRIMARY KEY,
     session_id TEXT NOT NULL UNIQUE,
     ip_address TEXT,
-    user_agent TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMP NOT NULL,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
