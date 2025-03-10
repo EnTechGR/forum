@@ -5,25 +5,23 @@ import (
 	"log"
 	"net/http"
 
-	"gitea.com/ypatios/forum/database"
-)
-
-const (
-	port = ":8080"
+	"forum/database"
+	"forum/routes"
 )
 
 func main() {
+	// Initialize database
 	db, err := database.InitDB()
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 	defer db.Close()
 
-	fmt.Println("Database setup completed successfully.")
+	// Setup routes
+	handler := routes.SetupRoutes(db)
 
-	// Start the HTTP server on port 8080 and log any fatal errors.
-	fmt.Println("Server started on port 8080")
-	if err := http.ListenAndServe(port, nil); err != nil {
-		log.Fatal(err)
-	}
+	// Start server
+	port := 8080
+	fmt.Printf("Server is running on http://localhost:%d\n", port)
+	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", port), handler))
 }
