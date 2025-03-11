@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 )
 
@@ -108,8 +107,8 @@ func RegisterPageHandler(authHandler *AuthHandler) http.HandlerFunc {
 				return
 			}
 
-			// Create a test request to send to the API handler
-			apiReq, err := http.NewRequest("POST", "/api/auth/register", bytes.NewBuffer(jsonPayload))
+			// create a post request to api
+			resp, err := http.Post("http://localhost:8080/api/register", "application/json", bytes.NewBuffer(jsonPayload))
 			if err != nil {
 				data.Error = "Failed to create registration request"
 				if err := Templates.ExecuteTemplate(w, "register.html", data); err != nil {
@@ -117,16 +116,6 @@ func RegisterPageHandler(authHandler *AuthHandler) http.HandlerFunc {
 				}
 				return
 			}
-			apiReq.Header.Set("Content-Type", "application/json")
-
-			// Use a recorder to capture the response
-			rr := httptest.NewRecorder()
-
-			// Call the handler directly
-			authHandler.Register(rr, apiReq)
-
-			// Check the response
-			resp := rr.Result()
 			defer resp.Body.Close()
 
 			// Handle the response similar to before
