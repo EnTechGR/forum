@@ -9,7 +9,7 @@ import (
 
 // RegisterPageHandler renders the registration page and handles form submission
 // It uses httptest to send requests to the API endpoint
-func RegisterPageHandler(authHandler *AuthHandler) http.HandlerFunc {
+func RegisterPageHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Define the form data structure
 		type formData struct {
