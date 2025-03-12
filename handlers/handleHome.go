@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"forum/middleware"
 	"forum/models"
+	"log"
 	"net/http"
 	"text/template"
 )
@@ -17,6 +18,12 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		// If not, return a 404 Not Found response with an error message
 		RenderErrorTemplate(w, http.StatusNotFound, "Page Not Found")
 		return
+	}
+
+	// Log all cookies for debugging
+	fmt.Printf("Cookies in request:")
+	for _, c := range r.Cookies() {
+		log.Printf("  %s: %s", c.Name, c.Value)
 	}
 
 	user := middleware.GetCurrentUser(r)
