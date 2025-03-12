@@ -9,9 +9,9 @@ import (
 )
 
 var (
-	ErrUserNotFound      = errors.New("user not found")
-	ErrEmailTaken        = errors.New("email is already taken")
-	ErrUsernameTaken     = errors.New("username is already taken")
+	ErrUserNotFound       = errors.New("user not found")
+	ErrEmailTaken         = errors.New("email is already taken")
+	ErrUsernameTaken      = errors.New("username is already taken")
 	ErrInvalidCredentials = errors.New("invalid credentials")
 )
 
@@ -114,7 +114,7 @@ func (r *UserRepository) GetByEmail(email string) (*User, error) {
 	}
 
 	// Parse the timestamp
-	user.CreatedAt, err = time.Parse("2006-01-02 15:04:05", timestamp)
+	user.CreatedAt, err = time.Parse(time.RFC3339, timestamp)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +140,7 @@ func (r *UserRepository) GetByID(id string) (*User, error) {
 	}
 
 	// Parse the timestamp
-	user.CreatedAt, err = time.Parse("2006-01-02 15:04:05", timestamp)
+	user.CreatedAt, err = time.Parse(time.RFC3339, timestamp)
 	if err != nil {
 		return nil, err
 	}

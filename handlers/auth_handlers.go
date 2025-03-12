@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
+	"forum/middleware"
 	"forum/models"
 )
 
@@ -62,6 +64,8 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Printf("User %s has successfully registered", user.ID)
+
 	// Return response
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -119,6 +123,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	})
 
+	log.Printf("User %s has successfully logged in", user.ID)
+
 	// Return response
 	w.Header().Set("Content-Type", "application/json")
 	response := models.LoginResponse{
@@ -133,6 +139,12 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	// Only allow POST requests
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user := middleware.GetCurrentUser(r)
+	if user == nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -159,6 +171,8 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 		HttpOnly: true,
 	})
+
+	log.Printf("User %s has logged out", user.ID)
 
 	w.WriteHeader(http.StatusOK)
 }

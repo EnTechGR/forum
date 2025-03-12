@@ -6,6 +6,11 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Hello World</h1>
+
+    {{if .User}}
+        <h1>Hello {{.User.UserName}}</h1>
+    {{else}}
+        <h1>Hello World</h1>
+    {{end}}
 </body>
 </html>

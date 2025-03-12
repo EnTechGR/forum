@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"log"
 	"net/http"
 
 	"forum/models"
@@ -31,10 +32,14 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+		// debugging
+		log.Printf("Found session_id cookie: %s", cookie.Value)
 
 		// Validate the session
 		session, err := m.SessionRepo.GetBySessionID(cookie.Value)
 		if err != nil {
+			// debugging
+			log.Printf("Session validation failed: %v", err)
 			// Invalid or expired session, clear the cookie and continue as unauthenticated
 			http.SetCookie(w, &http.Cookie{
 				Name:     "session_id",
@@ -46,6 +51,9 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+
+		// debugging
+		log.Printf("Session validated for user: %s", session.UserID)
 
 		// Get the user
 		user, err := m.UserRepo.GetByID(session.UserID)
@@ -61,6 +69,9 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+
+		// debugging
+		log.Printf("User retrieved: %+v", user)
 
 		// Set user in context
 		ctx := context.WithValue(r.Context(), "user", user)
@@ -82,8 +93,14 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 
 // GetCurrentUser returns the authenticated user from the context
 func GetCurrentUser(r *http.Request) *models.User {
-	user, ok := r.Context().Value("user").(*models.User)
+	userValue := r.Context().Value("user")
+	//debugging
+	log.Printf("Context user value: %+v", userValue)
+
+	user, ok := userValue.(*models.User)
 	if !ok {
+		// debugging
+		log.Printf("Failed to convert user value to *models.User")
 		return nil
 	}
 	return user

@@ -1,6 +1,9 @@
 package handlers
 
 import (
+	"fmt"
+	"forum/middleware"
+	"forum/models"
 	"net/http"
 	"text/template"
 )
@@ -16,8 +19,19 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	user := middleware.GetCurrentUser(r)
+	// debugging
+	fmt.Println(user)
+
+	// Prepare data to pass to the template
+	data := struct {
+		User *models.User
+	}{
+		User: user,
+	}
+
 	// Render the "index.html" template with the prepared data
-	err := Templates.ExecuteTemplate(w, "index.html", nil)
+	err := Templates.ExecuteTemplate(w, "index.html", data)
 	// If there's an error rendering the template, return a 500 Internal Server Error response
 	if err != nil {
 		RenderErrorTemplate(w, http.StatusInternalServerError, "could not execute template")

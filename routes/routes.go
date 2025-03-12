@@ -29,6 +29,7 @@ func SetupRoutes(db *sql.DB) http.Handler {
 
 	// Define web routes
 	mux.HandleFunc("/", handlers.HomeHandler)
+
 	mux.HandleFunc("/register", handlers.RegisterPageHandler())
 
 	// Define auth routes
