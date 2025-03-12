@@ -112,18 +112,15 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Debug logging
-	log.Printf("Setting session cookie: %s=%s, expires: %v", "session_id", session.SessionID, session.ExpiresAt)
-
-	// Set cookie with more permissive settings for development
+	// Set the session cookie
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    session.SessionID,
 		Path:     "/",
 		Expires:  session.ExpiresAt,
 		HttpOnly: true,
-		Secure:   false,                // Set to false during development
-		SameSite: http.SameSiteLaxMode, // Less restrictive than StrictMode
+		Secure:   r.TLS != nil, // Set Secure flag if TLS is enabled
+		SameSite: http.SameSiteStrictMode,
 	})
 
 	log.Printf("User %s has successfully logged in", user.ID)
@@ -135,8 +132,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		SessionID: session.SessionID,
 	}
 	json.NewEncoder(w).Encode(response)
-
-	log.Printf("Login response sent successfully")
 }
 
 // Logout handles user logout

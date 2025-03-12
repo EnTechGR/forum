@@ -25,23 +25,13 @@ func NewAuthMiddleware(sessionRepo *models.SessionRepository, userRepo *models.U
 // Authenticate middleware verifies authentication and sets user in context
 func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Printf("Auth middleware running for path: %s", r.URL.Path)
-
-		// Dump all cookies for debugging
-		log.Printf("All cookies in request:")
-		for _, c := range r.Cookies() {
-			log.Printf("  %s: %s", c.Name, c.Value)
-		}
 
 		// Get the session cookie
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
-			log.Printf("No session_id cookie found: %v", err)
 			next.ServeHTTP(w, r)
 			return
 		}
-
-		log.Printf("Found session_id cookie: %s", cookie.Value)
 
 		// Check if session exists in database directly
 		var count int
@@ -66,12 +56,9 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		// Validate the session
 		session, err := m.SessionRepo.GetBySessionID(cookie.Value)
 		if err != nil {
-			log.Printf("Session validation failed: %v", err)
 			next.ServeHTTP(w, r)
 			return
 		}
-
-		log.Printf("Session validated for user: %s", session.UserID)
 
 		// Get the user
 		user, err := m.UserRepo.GetByID(session.UserID)
@@ -103,21 +90,17 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 
 // GetCurrentUser returns the authenticated user from the context
 func GetCurrentUser(r *http.Request) *models.User {
-	log.Printf("GetCurrentUser called for path: %s", r.URL.Path)
+
 	userValue := r.Context().Value("user")
-	log.Printf("Context user value: %+v", userValue)
 
 	if userValue == nil {
-		log.Printf("User value is nil in context")
 		return nil
 	}
 
 	user, ok := userValue.(*models.User)
 	if !ok {
-		log.Printf("Failed to convert user value to *models.User")
 		return nil
 	}
 
-	log.Printf("GetCurrentUser returning user: %s - %s", user.ID, user.Username)
 	return user
 }
