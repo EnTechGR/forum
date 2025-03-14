@@ -1,6 +1,7 @@
 package main
 
 import (
+<<<<<<< HEAD
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -681,3 +682,29 @@ func main() {
 	fmt.Println("Server started on port", port)
 	log.Fatal(http.ListenAndServe(port, nil))
 }
+=======
+	"fmt"
+	"log"
+	"net/http"
+
+	"forum/database"
+	"forum/routes"
+)
+
+func main() {
+	// Initialize database
+	db, err := database.InitDB()
+	if err != nil {
+		log.Fatalf("Failed to initialize database: %v", err)
+	}
+	defer db.Close()
+
+	// Setup routes
+	handler := routes.SetupRoutes(db)
+
+	// Start server
+	port := 8080
+	fmt.Printf("Server is running on http://localhost:%d\n", port)
+	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", port), handler))
+}
+>>>>>>> development
