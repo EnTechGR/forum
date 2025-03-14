@@ -1,17 +1,9 @@
-<<<<<<< HEAD
-module forun
+module forum
 
 go 1.24.0
 
-require github.com/mattn/go-sqlite3 v1.14.24 // indirect
-=======
-module forum
-
-go 1.24.1
-
 require (
-	github.com/google/uuid v1.6.0
-	github.com/mattn/go-sqlite3 v1.14.24
-	golang.org/x/crypto v0.36.0
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/mattn/go-sqlite3 v1.14.24 // indirect
+	golang.org/x/crypto v0.36.0 // indirect
 )
->>>>>>> development
