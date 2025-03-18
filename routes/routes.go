@@ -27,11 +27,14 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Define web routes
 	mux.HandleFunc("/", handlers.HomeHandler)
 
-	// Define auth routes
+	// Define auth routes - public
 	mux.HandleFunc("/api/auth/register", authHandler.Register)
 	mux.HandleFunc("/api/auth/login", authHandler.Login)
-	mux.HandleFunc("/api/auth/logout", authHandler.Logout)
 
-	// Apply middleware to all routes
+	// Protected routes - require authentication
+	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(authHandler.Logout))
+	mux.Handle("/api/auth/logout", logoutHandler)
+
+	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)
 }

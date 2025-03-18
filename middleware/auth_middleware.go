@@ -42,17 +42,6 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 			log.Printf("Session in database: %v (count=%d)", count > 0, count)
 		}
 
-		// Dump the session data directly from DB for debugging
-		var userID, sessionID, ipAddr, createdAt, expiresAt string
-		err = m.SessionRepo.DB.QueryRow("SELECT user_id, session_id, ip_address, created_at, expires_at FROM sessions WHERE session_id = ?",
-			cookie.Value).Scan(&userID, &sessionID, &ipAddr, &createdAt, &expiresAt)
-		if err != nil {
-			log.Printf("Error fetching session data: %v", err)
-		} else {
-			log.Printf("Session data from DB - userID: %s, sessionID: %s, created: %s, expires: %s",
-				userID, sessionID, createdAt, expiresAt)
-		}
-
 		// Validate the session
 		session, err := m.SessionRepo.GetBySessionID(cookie.Value)
 		if err != nil {

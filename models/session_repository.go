@@ -25,8 +25,15 @@ func NewSessionRepository(db *sql.DB) *SessionRepository {
 
 // Create creates a new session for a user
 func (r *SessionRepository) Create(userID, ipAddress string) (*Session, error) {
+	// Start a transaction
+	tx, err := r.DB.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+
 	// First, delete any existing sessions for this user
-	_, err := r.DB.Exec("DELETE FROM sessions WHERE user_id = ?", userID)
+	_, err = tx.Exec("DELETE FROM sessions WHERE user_id = ?", userID)
 	if err != nil {
 		return nil, err
 	}
@@ -34,13 +41,19 @@ func (r *SessionRepository) Create(userID, ipAddress string) (*Session, error) {
 	// Generate a new session ID
 	sessionID := utils.GenerateSessionToken()
 	expiresAt := utils.CalculateSessionExpiry()
+	now := time.Now()
 
 	// Insert the new session
-	_, err = r.DB.Exec(
+	_, err = tx.Exec(
 		"INSERT INTO sessions (user_id, session_id, ip_address, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-		userID, sessionID, ipAddress, time.Now(), expiresAt,
+		userID, sessionID, ipAddress, now, expiresAt,
 	)
 	if err != nil {
+		return nil, err
+	}
+
+	// Commit the transaction
+	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
 
@@ -49,7 +62,7 @@ func (r *SessionRepository) Create(userID, ipAddress string) (*Session, error) {
 		UserID:    userID,
 		SessionID: sessionID,
 		IPAddress: ipAddress,
-		CreatedAt: time.Now(),
+		CreatedAt: now,
 		ExpiresAt: expiresAt,
 	}
 

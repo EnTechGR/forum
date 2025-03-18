@@ -4,9 +4,12 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"regexp"
+	"strings"
 
 	"forum/middleware"
 	"forum/models"
+	"forum/utils"
 )
 
 // AuthHandler handles authentication-related requests
@@ -23,7 +26,6 @@ func NewAuthHandler(userRepo *models.UserRepository, sessionRepo *models.Session
 	}
 }
 
-// Register handles user registration
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	// Only allow POST requests
 	if r.Method != http.MethodPost {
@@ -39,14 +41,24 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate request
-	if reg.Username == "" || reg.Email == "" || reg.Password == "" {
-		http.Error(w, "Username, email, and password are required", http.StatusBadRequest)
+	// validate username
+	err = utils.ValidateUsername(reg.Username)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if len(reg.Password) < 8 {
-		http.Error(w, "Password must be at least 8 characters long", http.StatusBadRequest)
+	// validate email
+	err = utils.ValidateEmail(reg.Email)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// validate password
+	err = utils.ValidatePassword(reg.Password)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -64,8 +76,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("User %s has successfully registered", user.ID)
-
 	// Return response
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -76,7 +86,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	// Only allow POST requests
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, "", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -88,18 +98,32 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate request
+	// Validate request - basic required fields check
 	if login.Email == "" || login.Password == "" {
 		http.Error(w, "Email and password are required", http.StatusBadRequest)
 		return
 	}
 
-	// Authenticate user
+	// Normalize email (convert to lowercase)
+	login.Email = strings.ToLower(login.Email)
+
+	// Basic email format validation
+	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`)
+	if !emailRegex.MatchString(login.Email) {
+		// Use generic error for security (don't reveal if email format is invalid)
+		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+		return
+	}
+
 	user, err := h.UserRepo.Authenticate(login)
 	if err != nil {
-		if err == models.ErrInvalidCredentials {
+		switch err {
+		case models.ErrInvalidCredentials:
 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
-		} else {
+		case models.ErrUserNotFound:
+			http.Error(w, "User not found", http.StatusNotFound)
+		default:
+			log.Printf("Login error: %v", err)
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
 		return
@@ -123,8 +147,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	})
 
-	log.Printf("User %s has successfully logged in", user.ID)
-
 	// Return JSON response only
 	w.Header().Set("Content-Type", "application/json")
 	response := models.LoginResponse{
@@ -142,11 +164,8 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Get current user from context (we know it exists because of RequireAuth middleware)
 	user := middleware.GetCurrentUser(r)
-	if user == nil {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
 
 	// Get the session cookie
 	cookie, err := r.Cookie("session_id")
