@@ -35,14 +35,10 @@ func (r *SessionRepository) Create(userID, ipAddress string) (*Session, error) {
 	sessionID := utils.GenerateSessionToken()
 	expiresAt := utils.CalculateSessionExpiry()
 
-	// Format timestamps for SQLite in the format "2006-01-02 15:04:05"
-	createdAt := time.Now().Format("2006-01-02 15:04:05")
-	expiresStr := expiresAt.Format("2006-01-02 15:04:05")
-
 	// Insert the new session
 	_, err = r.DB.Exec(
 		"INSERT INTO sessions (user_id, session_id, ip_address, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-		userID, sessionID, ipAddress, createdAt, expiresStr,
+		userID, sessionID, ipAddress, time.Now(), expiresAt,
 	)
 	if err != nil {
 		return nil, err
@@ -62,29 +58,18 @@ func (r *SessionRepository) Create(userID, ipAddress string) (*Session, error) {
 
 // GetBySessionID retrieves a session by its ID
 func (r *SessionRepository) GetBySessionID(sessionID string) (*Session, error) {
+
 	var session Session
-	var createdStr, expiresStr string
 
 	err := r.DB.QueryRow(
 		"SELECT user_id, session_id, ip_address, created_at, expires_at FROM sessions WHERE session_id = ?",
 		sessionID,
-	).Scan(&session.UserID, &session.SessionID, &session.IPAddress, &createdStr, &expiresStr)
+	).Scan(&session.UserID, &session.SessionID, &session.IPAddress, &session.CreatedAt, &session.ExpiresAt)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrSessionNotFound
 		}
-		return nil, err
-	}
-
-	// Parse timestamps using RFC3339 format
-	session.CreatedAt, err = time.Parse(time.RFC3339, createdStr)
-	if err != nil {
-		return nil, err
-	}
-
-	session.ExpiresAt, err = time.Parse(time.RFC3339, expiresStr)
-	if err != nil {
 		return nil, err
 	}
 

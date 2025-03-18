@@ -99,23 +99,16 @@ func (r *UserRepository) Create(reg UserRegistration) (*User, error) {
 // GetByEmail retrieves a user by email
 func (r *UserRepository) GetByEmail(email string) (*User, error) {
 	var user User
-	var timestamp string
 
 	err := r.DB.QueryRow(
-		"SELECT user_id, username, email, created_at FROM user WHERE email = ?",
+		"SELECT user_id, username, email, created_at FROM user WHERE LOWER(email) = LOWER(?)",
 		email,
-	).Scan(&user.ID, &user.Username, &user.Email, &timestamp)
+	).Scan(&user.ID, &user.Username, &user.Email, &user.CreatedAt)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrUserNotFound
 		}
-		return nil, err
-	}
-
-	// Parse the timestamp
-	user.CreatedAt, err = time.Parse(time.RFC3339, timestamp)
-	if err != nil {
 		return nil, err
 	}
 
@@ -125,23 +118,16 @@ func (r *UserRepository) GetByEmail(email string) (*User, error) {
 // GetByID retrieves a user by ID
 func (r *UserRepository) GetByID(id string) (*User, error) {
 	var user User
-	var timestamp string
 
 	err := r.DB.QueryRow(
 		"SELECT user_id, username, email, created_at FROM user WHERE user_id = ?",
 		id,
-	).Scan(&user.ID, &user.Username, &user.Email, &timestamp)
+	).Scan(&user.ID, &user.Username, &user.Email, &user.CreatedAt)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrUserNotFound
 		}
-		return nil, err
-	}
-
-	// Parse the timestamp
-	user.CreatedAt, err = time.Parse(time.RFC3339, timestamp)
-	if err != nil {
 		return nil, err
 	}
 
