@@ -2,12 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 	"regexp"
 	"strings"
 
-	"forum/middleware"
 	"forum/models"
 	"forum/utils"
 )
@@ -90,7 +88,7 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "", http.StatusMethodNotAllowed)
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
@@ -127,7 +125,6 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 			case models.ErrUserNotFound:
 				http.Error(w, "User not found", http.StatusNotFound)
 			default:
-				log.Printf("Login error: %v", err)
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
 			}
 			return
@@ -171,9 +168,6 @@ func LogoutUser(userService *UserService) http.HandlerFunc {
 			return
 		}
 
-		// Get current user from context (we know it exists because of RequireAuth middleware)
-		user := middleware.GetCurrentUser(r)
-
 		// Get the session cookie
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
@@ -197,8 +191,6 @@ func LogoutUser(userService *UserService) http.HandlerFunc {
 			MaxAge:   -1,
 			HttpOnly: true,
 		})
-
-		log.Printf("User %s has logged out", user.ID)
 
 		w.WriteHeader(http.StatusOK)
 	}
