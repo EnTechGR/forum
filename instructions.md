@@ -13,6 +13,11 @@ curl -X POST http://localhost:8080/api/auth/login \
   -d '{"email":"test@example.com","password":"Password123!"}' \
   -c cookies.txt
 
+## Visit HomePage:
+
+curl -X GET http://localhost:8080/ \
+  -b cookies.txt
+
 ## Logout
 
 curl -X POST http://localhost:8080/api/auth/logout \
