@@ -19,8 +19,8 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	user := middleware.GetCurrentUser(r)
 
 	if user == nil {
-		fmt.Println("User is not logged in")
+		fmt.Fprintln(w, "User is not logged in")
 	} else {
-		fmt.Printf("User %s is logged in\n", user.ID)
+		fmt.Fprintf(w, "Hello user %s", user.Username)
 	}
 }
