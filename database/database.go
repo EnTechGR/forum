@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"forum/utils"
 	"os"
 	"path/filepath"
 
@@ -89,8 +90,9 @@ func createTables(db *sql.DB) error {
 
 		// Categories table
 		`CREATE TABLE IF NOT EXISTS categories (
-			category_id INTEGER PRIMARY KEY AUTOINCREMENT,
-			name TEXT NOT NULL UNIQUE
+    		category_id TEXT PRIMARY KEY,
+    		category_number INTEGER NOT NULL UNIQUE,
+    		category_name TEXT NOT NULL UNIQUE
 		);`,
 
 		// Posts table
@@ -212,16 +214,19 @@ func populateCategories(db *sql.DB) error {
 	}
 	defer tx.Rollback()
 
-	// Prepare the insert statement
-	stmt, err := tx.Prepare("INSERT INTO categories (name) VALUES (?)")
+	// Prepare the insert statement - now includes category_id and category_number
+	stmt, err := tx.Prepare("INSERT INTO categories (category_id, category_number, category_name) VALUES (?, ?, ?)")
 	if err != nil {
 		return fmt.Errorf("failed to prepare statement: %v", err)
 	}
 	defer stmt.Close()
 
-	// Insert each category
-	for _, category := range categories {
-		_, err = stmt.Exec(category)
+	// Insert each category with an auto-incremented number starting from 1
+	for i, category := range categories {
+		categoryID := utils.GenerateUUID()
+		categoryNumber := i + 1
+
+		_, err = stmt.Exec(categoryID, categoryNumber, category)
 		if err != nil {
 			return fmt.Errorf("failed to insert category '%s': %v", category, err)
 		}
