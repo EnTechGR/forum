@@ -119,16 +119,16 @@ func createTables(db *sql.DB) error {
 
 		// Reactions table
 		`CREATE TABLE IF NOT EXISTS reactions (
-			user_id TEXT NOT NULL,
-			reaction_type INTEGER NOT NULL, -- 1 for like, 2 for dislike
-			comment_id TEXT,
-			post_id TEXT,
-			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (user_id, comment_id, post_id),
-			FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
-			FOREIGN KEY (comment_id) REFERENCES comments(comment_id) ON DELETE CASCADE,
-			FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
-			CHECK ((post_id IS NULL AND comment_id IS NOT NULL) OR (post_id IS NOT NULL AND comment_id IS NULL))
+    		reaction_id TEXT PRIMARY KEY,
+    		user_id TEXT NOT NULL,
+    		reaction_type INTEGER NOT NULL, -- 1 for like, 2 for dislike
+    		comment_id TEXT,
+    		post_id TEXT,
+    		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    		FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    		FOREIGN KEY (comment_id) REFERENCES comments(comment_id) ON DELETE CASCADE,
+    		FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+    		CHECK ((post_id IS NULL AND comment_id IS NOT NULL) OR (post_id IS NOT NULL AND comment_id IS NULL))
 		);`,
 	}
 
@@ -161,6 +161,9 @@ func createIndexes(db *sql.DB) error {
 		`CREATE INDEX IF NOT EXISTS idx_reactions_user_id ON reactions(user_id);`,
 		`CREATE INDEX IF NOT EXISTS idx_reactions_post_id ON reactions(post_id);`,
 		`CREATE INDEX IF NOT EXISTS idx_reactions_comment_id ON reactions(comment_id);`,
+		`CREATE INDEX IF NOT EXISTS idx_sessions_session_id ON sessions(session_id);`,
+		`CREATE UNIQUE INDEX idx_reactions_user_post ON reactions(user_id, post_id) WHERE post_id IS NOT NULL;`,
+		`CREATE UNIQUE INDEX idx_reactions_user_comment ON reactions(user_id, comment_id) WHERE comment_id IS NOT NULL;`,
 	}
 
 	// Execute each index creation statement
@@ -185,7 +188,6 @@ func populateCategories(db *sql.DB) error {
 
 	// If categories already exist, skip population
 	if count > 0 {
-		fmt.Println("Categories already exist, skipping population.")
 		return nil
 	}
 
