@@ -9,6 +9,8 @@ import (
 	"forum/routes"
 )
 
+const port = 8080
+
 func main() {
 	// Initialize database
 	db, err := database.InitDB()
@@ -20,8 +22,6 @@ func main() {
 	// Setup routes
 	handler := routes.SetupRoutes(db)
 
-	// Start server
-	port := 8080
 	fmt.Printf("Server is running on http://localhost:%d\n", port)
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", port), handler))
 }

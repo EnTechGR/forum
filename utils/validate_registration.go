@@ -8,7 +8,7 @@ import (
 const (
 	minUsernameLen = 3
 	maxUsernameLen = 15
-	minPasswordLen = 8
+	minPasswordLen = 6
 	maxPasswordLen = 16
 )
 
