@@ -1,86 +1,20 @@
-[dbDiagram](https://dbdiagram.io/)
+## Notes: 
 
-```bash
-Table USER_PROFILES {
-    user_id integer [primary key]
-    username string [unique]
-    display_name string
-    email string [unique]
-    created_at datetime
-    updated_at datetime
-}
+### For the database:
 
-Table USER_AUTH {
-    user_id integer [primary key]
-    password_hash string
-    is_active boolean
-    last_login datetime
-    password_changed_at datetime
-    Note: "USER_PROFILES ||--|| USER_AUTH : belongs_to"
-}
+- Added reactions_id to reactions table fo consistency and so that either post_id or comment_id can be null 
 
-Table POSTS {
-    post_id integer [primary key]
-    user_id integer
-    title string
-    content text
-    created_at datetime
-    updated_at datetime
-    Note: "USER_PROFILES ||--o{ POSTS : creates"
-}
+- Added category_id also to the bd and indexed so every category can be faster to trace
 
-Table COMMENTS {
-    comment_id integer [primary key]
-    post_id integer
-    user_id integer
-    content text
-    created_at datetime
-    updated_at datetime
-    Note: "USER_PROFILES ||--o{ COMMENTS : writes"
-}
-
-Table CATEGORIES {
-    category_id integer [primary key]
-    name string [unique]
-    description string
-}
-
-Table POST_CATEGORIES {
-    post_id integer
-    category_id integer
-    Note: "POST_CATEGORIES }o--|| POSTS : links\nPOST_CATEGORIES }o--|| CATEGORIES : links"
-}
-
-Table REACTIONS {
-    reaction_id integer [primary key]
-    user_id integer
-    entity_type string
-    entity_id integer
-    reaction_type integer
-    created_at datetime
-    Note: "USER_PROFILES ||--o{ REACTIONS : gives\nCOMMENTS ||--o{ REACTIONS : receives\nPOSTS ||--o{ REACTIONS : receives"
-}
-
-Table SESSIONS {
-    session_id string [primary key]
-    user_id integer
-    token_hash string
-    ip_address string
-    user_agent string
-    created_at datetime
-    expires_at datetime
-    Note: "USER_AUTH ||--o{ SESSIONS : has"
-}
-
-Ref: USER_AUTH.user_id > USER_PROFILES.user_id
-Ref: POSTS.user_id > USER_PROFILES.user_id
-Ref: COMMENTS.user_id > USER_PROFILES.user_id
-Ref: COMMENTS.post_id > POSTS.post_id
-Ref: REACTIONS.user_id > USER_PROFILES.user_id
-Ref: REACTIONS.entity_id > POSTS.post_id
-Ref: POST_CATEGORIES.post_id > POSTS.post_id
-Ref: POST_CATEGORIES.category_id > CATEGORIES.category_id
-Ref: SESSIONS.user_id > USER_PROFILES.user_id
-
+- Added constraints in username in user table
+``` sql
+CHECK (length(username) >= 3 AND length(username) <= 15) -- minimum length 3 and maximum length 15
+CHECK (username GLOB '[a-zA-Z0-9_]*') --  ensures username has at least one alphanumeric or underscore character
+CHECK (username NOT GLOB '*[^a-zA-Z0-9_]*'), -- ensures username doesn't contain any characters outside our allowed set
 ```
-[diagram](DOCS/forum.pdf)
+
+- Added constraint in hashed_password in user_auth table
+``` sql
+password_hash TEXT NOT NULL 
+    CHECK (length(password_hash) = 60), -- bcrypt always provides a 60 character hash so we should expect this specific length
+``` 

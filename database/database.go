@@ -65,17 +65,21 @@ func createTables(db *sql.DB) error {
 	tableStatements := []string{
 		// Users table
 		`CREATE TABLE IF NOT EXISTS user (
-			user_id TEXT PRIMARY KEY,
-			username TEXT NOT NULL UNIQUE,
-			email TEXT NOT NULL UNIQUE,
-			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    		user_id TEXT PRIMARY KEY,
+    		username TEXT NOT NULL UNIQUE 
+        		CHECK (length(username) >= 3 AND length(username) <= 15)
+        		CHECK (username GLOB '[a-zA-Z0-9_]*')
+        		CHECK (username NOT GLOB '*[^a-zA-Z0-9_]*'),
+    		email TEXT NOT NULL UNIQUE,
+    		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);`,
 
 		// User authentication table
 		`CREATE TABLE IF NOT EXISTS user_auth (
-			user_id TEXT PRIMARY KEY,
-			password_hash TEXT NOT NULL,
-			FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
+    		user_id TEXT PRIMARY KEY,
+    		password_hash TEXT NOT NULL 
+        		CHECK (length(password_hash) = 60),
+    		FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 		);`,
 
 		// Sessions table
