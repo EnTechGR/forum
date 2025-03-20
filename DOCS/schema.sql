@@ -1,15 +1,19 @@
 -- Users table
-CREATE TABLE user (
+CREATE TABLE IF NOT EXISTS user (
     user_id TEXT PRIMARY KEY,
-    username TEXT NOT NULL UNIQUE,
+    username TEXT NOT NULL UNIQUE 
+        CHECK (length(username) >= 3 AND length(username) <= 15)
+        CHECK (username GLOB '[a-zA-Z0-9_]*')
+        CHECK (username NOT GLOB '*[^a-zA-Z0-9_]*'),
     email TEXT NOT NULL UNIQUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- User authentication table
-CREATE TABLE user_auth (
+CREATE TABLE IF NOT EXISTS user_auth (
     user_id TEXT PRIMARY KEY,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT NOT NULL 
+    CHECK (length(password_hash) = 60),
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 

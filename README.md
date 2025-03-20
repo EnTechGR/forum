@@ -20,3 +20,7 @@ CHECK (username NOT GLOB '*[^a-zA-Z0-9_]*'), -- ensures username doesn't contain
 password_hash TEXT NOT NULL 
     CHECK (length(password_hash) = 60), -- bcrypt always provides a 60 character hash so we should expect this specific length
 ``` 
+
+### Considerations
+
+- consider moving AuthService to its own directory so we can add it to middleware instead of user-session repo
