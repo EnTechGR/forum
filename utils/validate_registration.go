@@ -5,9 +5,16 @@ import (
 	"regexp"
 )
 
+const (
+	minUsernameLen = 3
+	maxUsernameLen = 15
+	minPasswordLen = 8
+	maxPasswordLen = 16
+)
+
 func ValidateUsername(username string) error {
 	// Username validation
-	if len(username) < 3 || len(username) > 30 {
+	if len(username) < minUsernameLen || len(username) > maxUsernameLen {
 		return errors.New("Username must be between 3 and 30 characters long")
 
 	}
@@ -33,7 +40,7 @@ func ValidateEmail(email string) error {
 
 func ValidatePassword(password string) error {
 	// Password validation
-	if len(password) < 8 {
+	if len(password) < minPasswordLen || len(password) > maxPasswordLen {
 		return errors.New("Password must be at least 8 characters long")
 	}
 

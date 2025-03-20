@@ -120,10 +120,8 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 		user, err := userService.UserRepo.Authenticate(login)
 		if err != nil {
 			switch err {
-			case models.ErrInvalidCredentials:
+			case models.ErrInvalidCredentials, models.ErrUserNotFound:
 				http.Error(w, "Invalid email or password", http.StatusUnauthorized)
-			case models.ErrUserNotFound:
-				http.Error(w, "User not found", http.StatusNotFound)
 			default:
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
 			}
