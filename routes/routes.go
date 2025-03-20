@@ -16,7 +16,7 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	sessionRepo := models.NewSessionRepository(db)
 
 	// Create services
-	userService := handlers.NewUserService(userRepo, sessionRepo)
+	authService := handlers.NewAuthService(userRepo, sessionRepo)
 
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(sessionRepo, userRepo)
@@ -28,11 +28,11 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	mux.HandleFunc("/", handlers.HomeHandler)
 
 	// Define auth routes - public
-	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(userService))
-	mux.HandleFunc("/api/auth/login", handlers.LoginUser(userService))
+	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
+	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))
 
 	// Protected routes - require authentication
-	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(userService)))
+	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
 	mux.Handle("/api/auth/logout", logoutHandler)
 
 	// Apply the Authenticate middleware to all routes

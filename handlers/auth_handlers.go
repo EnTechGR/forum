@@ -10,22 +10,22 @@ import (
 	"forum/utils"
 )
 
-// UserService handles authentication-related requests
-type UserService struct {
+// AuthService handles authentication-related requests
+type AuthService struct {
 	UserRepo    *models.UserRepository
 	SessionRepo *models.SessionRepository
 }
 
-// Userservice creates a new UserService
-func NewUserService(userRepo *models.UserRepository, sessionRepo *models.SessionRepository) *UserService {
-	return &UserService{
+// AuthService creates a new AuthService
+func NewAuthService(userRepo *models.UserRepository, sessionRepo *models.SessionRepository) *AuthService {
+	return &AuthService{
 		UserRepo:    userRepo,
 		SessionRepo: sessionRepo,
 	}
 }
 
 // RegisterUser handles user registration
-func RegisterUser(userService *UserService) http.HandlerFunc {
+func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -63,7 +63,7 @@ func RegisterUser(userService *UserService) http.HandlerFunc {
 		}
 
 		// Create user
-		user, err := userService.UserRepo.Create(reg)
+		user, err := AuthService.UserRepo.Create(reg)
 		if err != nil {
 			switch err {
 			case models.ErrEmailTaken:
@@ -84,7 +84,7 @@ func RegisterUser(userService *UserService) http.HandlerFunc {
 }
 
 // LoginUser handles user login
-func LoginUser(userService *UserService) http.HandlerFunc {
+func LoginUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -117,7 +117,7 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 			return
 		}
 
-		user, err := userService.UserRepo.Authenticate(login)
+		user, err := AuthService.UserRepo.Authenticate(login)
 		if err != nil {
 			switch err {
 			case models.ErrInvalidCredentials, models.ErrUserNotFound:
@@ -129,7 +129,7 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 		}
 
 		// Create a new session
-		session, err := userService.SessionRepo.Create(user.ID, r.RemoteAddr)
+		session, err := AuthService.SessionRepo.Create(user.ID, r.RemoteAddr)
 		if err != nil {
 			http.Error(w, "Failed to create session", http.StatusInternalServerError)
 			return
@@ -157,7 +157,7 @@ func LoginUser(userService *UserService) http.HandlerFunc {
 }
 
 // LogoutUser handles user logout
-func LogoutUser(userService *UserService) http.HandlerFunc {
+func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		// Only allow POST requests
@@ -175,7 +175,7 @@ func LogoutUser(userService *UserService) http.HandlerFunc {
 		}
 
 		// Delete the session
-		err = userService.SessionRepo.Delete(cookie.Value)
+		err = AuthService.SessionRepo.Delete(cookie.Value)
 		if err != nil {
 			http.Error(w, "Failed to logout", http.StatusInternalServerError)
 			return

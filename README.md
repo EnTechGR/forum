@@ -2,6 +2,8 @@
 
 ### For the database:
 
+- Updated diagram and schema.sql to the current schema
+
 - Added reactions_id to reactions table fo consistency and so that either post_id or comment_id can be null 
 
 - Added category_id also to the bd and indexed so every category can be faster to trace
