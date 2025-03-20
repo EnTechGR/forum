@@ -23,4 +23,11 @@ password_hash TEXT NOT NULL
 
 ### Considerations
 
-- consider moving AuthService to its own directory so we can add it to middleware instead of user-session repo
+- Consider running the db schema from the schema.sql file and not create queries within an array:
+    - `Better readability and maintainability:` SQL statements are easier to read, write, and modify when they're in a dedicated .sql file rather than embedded as strings in Go code.
+    - `SQL syntax highlighting and validation:` Most code editors provide better syntax highlighting and error checking for SQL when it's in a .sql file, making it easier to spot and fix issues.
+    - `SQL-specific tooling:` You can use SQL-specific tools (like formatters, linters, and database migration tools) directly on your schema file.
+    - `Cleaner Go code:` Your Go database initialization becomes more concise and focused on the connection logic rather than SQL statements.
+    - `Simplifies complex schema management:` As your schema grows more complex, managing it in a separate file becomes increasingly beneficial.
+
+- Consider moving AuthService to its own directory so we can add it to middleware instead of user-session repo
