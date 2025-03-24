@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
@@ -12,9 +13,38 @@ import (
 	"forum/utils"
 )
 
+const DB_PATH = "./database/forum.db"
+
 func main() {
+
+	// flag to initialize the db seperately before running the server
+	runDB := flag.Bool("db", false, "Initialize the database before starting the server.")
+	flag.Parse()
+
+	if *runDB {
+		// Initialize database
+		db, err := database.InitDB()
+		if err != nil {
+			log.Fatalf("Failed to initialize database: %v", err)
+		}
+		defer db.Close()
+		return
+	}
+
+	// if there is no -db flag, we need to check if database exists
+	if _, err := os.Stat(DB_PATH); os.IsNotExist(err) {
+		log.Fatal("Database does not exists. Run with -db flag first to initialize.")
+	}
+
+	// if exists, connect to the database
+	db, err := database.Connect()
+	if err != nil {
+		log.Fatal("Failed to connect to database.")
+	}
+	defer db.Close()
+
 	// Load environment variables from .env file
-	err := utils.LoadEnv(".env")
+	err = utils.LoadEnv(".env")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -39,13 +69,6 @@ func main() {
 		host = "localhost:8080"
 
 	}
-
-	// Initialize database
-	db, err := database.InitDB()
-	if err != nil {
-		log.Fatalf("Failed to initialize database: %v", err)
-	}
-	defer db.Close()
 
 	// Setup routes
 	handler := routes.SetupRoutes(db)

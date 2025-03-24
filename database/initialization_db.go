@@ -5,11 +5,40 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
 	_ "github.com/mattn/go-sqlite3"
 )
 
 // initDB initializes the database and returns a connection
 func InitDB() (*sql.DB, error) {
+
+	// Connect to db
+	db, err := Connect()
+	if err != nil {
+		return nil, fmt.Errorf("fialed to connect to db")
+	}
+
+	// Initialize database schema and data
+	if err := createTables(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to create tables: %v", err)
+	}
+
+	if err := createIndexes(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to create indexes: %v", err)
+	}
+
+	if err := populateCategories(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to populate categories: %v", err)
+	}
+
+	return db, nil
+}
+
+// Connect connects to the database
+func Connect() (*sql.DB, error) {
 	// Create database directory if it doesn't exist
 	dbDir := "./database"
 	if err := os.MkdirAll(dbDir, 0755); err != nil {
@@ -31,22 +60,6 @@ func InitDB() (*sql.DB, error) {
 
 	// Set some basic connection pool settings
 	db.SetMaxOpenConns(10)
-
-	// Initialize database schema and data
-	if err := createTables(db); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("failed to create tables: %v", err)
-	}
-
-	if err := createIndexes(db); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("failed to create indexes: %v", err)
-	}
-
-	if err := populateCategories(db); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("failed to populate categories: %v", err)
-	}
 
 	return db, nil
 }
