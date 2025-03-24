@@ -2,16 +2,11 @@ package repository
 
 import (
 	"database/sql"
-	"errors"
 	"time"
 
+	"forum/config"
 	"forum/models"
 	"forum/utils"
-)
-
-var (
-	ErrSessionNotFound = errors.New("session not found")
-	ErrSessionExpired  = errors.New("session expired")
 )
 
 // SessionRepository handles session-related database operations
@@ -82,7 +77,7 @@ func (r *SessionRepository) GetBySessionID(sessionID string) (*models.Session, e
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrSessionNotFound
+			return nil, config.ErrSessionNotFound
 		}
 		return nil, err
 	}
@@ -91,7 +86,7 @@ func (r *SessionRepository) GetBySessionID(sessionID string) (*models.Session, e
 	if time.Now().After(session.ExpiresAt) {
 		// Delete the expired session
 		_, _ = r.DB.Exec("DELETE FROM sessions WHERE session_id = ?", sessionID)
-		return nil, ErrSessionExpired
+		return nil, config.ErrSessionExpired
 	}
 
 	return &session, nil
