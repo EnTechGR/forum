@@ -2,18 +2,11 @@ package repository
 
 import (
 	"database/sql"
-	"errors"
 	"time"
 
+	"forum/config"
 	"forum/models"
 	"forum/utils"
-)
-
-var (
-	ErrUserNotFound       = errors.New("user not found")
-	ErrEmailTaken         = errors.New("email is already taken")
-	ErrUsernameTaken      = errors.New("username is already taken")
-	ErrInvalidCredentials = errors.New("invalid credentials")
 )
 
 // UserRepository handles user-related database operations
@@ -35,7 +28,7 @@ func (r *UserRepository) Create(reg models.UserRegistration) (*models.User, erro
 		return nil, err
 	}
 	if count > 0 {
-		return nil, ErrEmailTaken
+		return nil, config.ErrEmailTaken
 	}
 
 	// Check if username is already taken
@@ -44,7 +37,7 @@ func (r *UserRepository) Create(reg models.UserRegistration) (*models.User, erro
 		return nil, err
 	}
 	if count > 0 {
-		return nil, ErrUsernameTaken
+		return nil, config.ErrUsernameTaken
 	}
 
 	// Start a transaction
@@ -111,7 +104,7 @@ func (r *UserRepository) GetByEmail(email string) (*models.User, error) {
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrUserNotFound
+			return nil, config.ErrUserNotFound
 		}
 		return nil, err
 	}
@@ -130,7 +123,7 @@ func (r *UserRepository) GetByID(id string) (*models.User, error) {
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrUserNotFound
+			return nil, config.ErrUserNotFound
 		}
 		return nil, err
 	}
@@ -149,7 +142,7 @@ func (r *UserRepository) GetAuthByUserID(userID string) (*models.UserAuth, error
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrUserNotFound
+			return nil, config.ErrUserNotFound
 		}
 		return nil, err
 	}
@@ -162,7 +155,7 @@ func (r *UserRepository) Authenticate(login models.UserLogin) (*models.User, err
 	// Get the user by email
 	user, err := r.GetByEmail(login.Email)
 	if err != nil {
-		return nil, ErrInvalidCredentials
+		return nil, config.ErrInvalidCredentials
 	}
 
 	// Get the user's authentication data
@@ -173,7 +166,7 @@ func (r *UserRepository) Authenticate(login models.UserLogin) (*models.User, err
 
 	// Check the password
 	if !utils.CheckPasswordHash(login.Password, auth.PasswordHash) {
-		return nil, ErrInvalidCredentials
+		return nil, config.ErrInvalidCredentials
 	}
 
 	return user, nil

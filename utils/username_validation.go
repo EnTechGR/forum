@@ -2,16 +2,13 @@ package utils
 
 import (
 	"errors"
+	"forum/config"
 	"regexp"
 )
-const (
-	MIN_USERNAME_LEN = 3
-	MAX_USERNAME_LEN = 15
-)
-	
+
 func ValidateUsername(username string) error {
 	// Username validation
-	if len(username) < MIN_USERNAME_LEN || len(username) > MAX_USERNAME_LEN {
+	if len(username) < config.MIN_USERNAME_LEN || len(username) > config.MAX_USERNAME_LEN {
 		return errors.New("Username must be between 3 and 30 characters long")
 
 	}

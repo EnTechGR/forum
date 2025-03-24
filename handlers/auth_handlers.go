@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"forum/config"
 	"forum/models"
 	"forum/repository"
 	"forum/utils"
@@ -67,9 +68,9 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 		user, err := AuthService.UserRepo.Create(reg)
 		if err != nil {
 			switch err {
-			case repository.ErrEmailTaken:
+			case config.ErrEmailTaken:
 				http.Error(w, "Email is already taken", http.StatusConflict)
-			case repository.ErrUsernameTaken:
+			case config.ErrUsernameTaken:
 				http.Error(w, "Username is already taken", http.StatusConflict)
 			default:
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -121,7 +122,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		user, err := AuthService.UserRepo.Authenticate(login)
 		if err != nil {
 			switch err {
-			case repository.ErrInvalidCredentials, repository.ErrUserNotFound:
+			case config.ErrInvalidCredentials, config.ErrUserNotFound:
 				http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 			default:
 				http.Error(w, "Internal server error", http.StatusInternalServerError)

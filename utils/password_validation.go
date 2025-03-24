@@ -2,17 +2,13 @@ package utils
 
 import (
 	"errors"
+	"forum/config"
 	"regexp"
-)
-
-const (
-	MIN_PASSWORD_LEN = 6
-	MAX_PASSWORD_LEN = 16
 )
 
 func ValidatePassword(password string) error {
 	// Password validation
-	if len(password) < MIN_PASSWORD_LEN || len(password) > MAX_PASSWORD_LEN {
+	if len(password) < config.MIN_PASSWORD_LEN || len(password) > config.MAX_PASSWORD_LEN {
 		return errors.New("Password must be at least 8 characters long")
 	}
 
