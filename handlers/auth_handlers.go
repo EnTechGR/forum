@@ -7,17 +7,18 @@ import (
 	"strings"
 
 	"forum/models"
+	"forum/repository"
 	"forum/utils"
 )
 
 // AuthService handles authentication-related requests
 type AuthService struct {
-	UserRepo    *models.UserRepository
-	SessionRepo *models.SessionRepository
+	UserRepo    *repository.UserRepository
+	SessionRepo *repository.SessionRepository
 }
 
 // AuthService creates a new AuthService
-func NewAuthService(userRepo *models.UserRepository, sessionRepo *models.SessionRepository) *AuthService {
+func NewAuthService(userRepo *repository.UserRepository, sessionRepo *repository.SessionRepository) *AuthService {
 	return &AuthService{
 		UserRepo:    userRepo,
 		SessionRepo: sessionRepo,
@@ -66,9 +67,9 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 		user, err := AuthService.UserRepo.Create(reg)
 		if err != nil {
 			switch err {
-			case models.ErrEmailTaken:
+			case repository.ErrEmailTaken:
 				http.Error(w, "Email is already taken", http.StatusConflict)
-			case models.ErrUsernameTaken:
+			case repository.ErrUsernameTaken:
 				http.Error(w, "Username is already taken", http.StatusConflict)
 			default:
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -120,7 +121,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		user, err := AuthService.UserRepo.Authenticate(login)
 		if err != nil {
 			switch err {
-			case models.ErrInvalidCredentials, models.ErrUserNotFound:
+			case repository.ErrInvalidCredentials, repository.ErrUserNotFound:
 				http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 			default:
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
