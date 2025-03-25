@@ -164,11 +164,9 @@ func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 		// Get the session cookie
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
-			// If no cookie, still return success but with a message
-			// will never happen because of the authentication middleware
-			utils.RespondWithSuccess(w, http.StatusOK, map[string]string{
-				"message": "No active session to logout",
-			})
+			// this will never happen because of requireAuth function in middleware
+			// sending error response in case authentication fails
+			utils.RespondWithError(w, http.StatusUnauthorized, config.ErrRequireAuth.Error())
 			return
 		}
 
