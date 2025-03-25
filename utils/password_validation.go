@@ -1,7 +1,6 @@
 package utils
 
 import (
-	"errors"
 	"forum/config"
 	"regexp"
 )
@@ -9,7 +8,7 @@ import (
 func ValidatePassword(password string) error {
 	// Password validation
 	if len(password) < config.MIN_PASSWORD_LEN || len(password) > config.MAX_PASSWORD_LEN {
-		return errors.New("Password must be at least 8 characters long")
+		return config.ErrPasswordLen
 	}
 
 	// Check password complexity
@@ -19,7 +18,7 @@ func ValidatePassword(password string) error {
 	hasSpecial := regexp.MustCompile(`[^a-zA-Z0-9]`).MatchString(password)
 
 	if !(hasUppercase && hasLowercase && hasNumber && hasSpecial) {
-		return errors.New("Password must contain uppercase, lowercase, number, and special character")
+		return config.ErrPasswordComplexity
 	}
 
 	return nil

@@ -22,11 +22,13 @@ func main() {
 	flag.Parse()
 
 	if *runDB {
+		log.Println("Initializing database...")
 		// Initialize database
 		db, err := database.InitDB()
 		if err != nil {
 			log.Fatalf("Failed to initialize database: %v", err)
 		}
+		log.Println("Database ready. You can now run the program.")
 		defer db.Close()
 		return
 	}
@@ -41,6 +43,7 @@ func main() {
 	if err != nil {
 		log.Fatal("Failed to connect to database.")
 	}
+	log.Println("Connected to database successfully.")
 	defer db.Close()
 
 	// Load environment variables from .env file
