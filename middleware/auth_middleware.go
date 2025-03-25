@@ -3,7 +3,9 @@ package middleware
 import (
 	"context"
 	"net/http"
+	"strings"
 
+	"forum/config"
 	"forum/models"
 	"forum/repository"
 	"forum/utils"
@@ -60,8 +62,16 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			utils.RespondWithError(w, http.StatusUnauthorized, "Authentication required")
-			return
+			// if it's a request to api respond with json
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				utils.RespondWithError(w, http.StatusUnauthorized, config.ErrRequireAuth.Error())
+				return
+			} else {
+				// For web request, we return an error to the Writer
+				// we will posibly need to redirect to login/register page
+				http.Error(w, "Authentication required", http.StatusUnauthorized)
+				return
+			}
 		}
 		next.ServeHTTP(w, r)
 	})
