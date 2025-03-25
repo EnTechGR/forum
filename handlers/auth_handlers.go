@@ -31,7 +31,7 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -39,28 +39,28 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 		var reg models.UserRegistration
 		err := json.NewDecoder(r.Body).Decode(&reg)
 		if err != nil {
-			http.Error(w, "Invalid request body", http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body")
 			return
 		}
 
 		// validate username
 		err = utils.ValidateUsername(reg.Username)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid username")
 			return
 		}
 
 		// validate email
 		err = utils.ValidateEmail(reg.Email)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid email")
 			return
 		}
 
 		// validate password
 		err = utils.ValidatePassword(reg.Password)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid password")
 			return
 		}
 
@@ -69,19 +69,17 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 		if err != nil {
 			switch err {
 			case config.ErrEmailTaken:
-				http.Error(w, "Email is already taken", http.StatusConflict)
+				utils.RespondWithError(w, http.StatusConflict, "Email is already taken")
 			case config.ErrUsernameTaken:
-				http.Error(w, "Username is already taken", http.StatusConflict)
+				utils.RespondWithError(w, http.StatusConflict, "Username is already taken")
 			default:
-				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create user")
 			}
 			return
 		}
 
-		// Return response
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(user)
+		// Return success response
+		utils.RespondWithSuccess(w, http.StatusCreated, user)
 	}
 }
 
@@ -90,7 +88,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -98,13 +96,13 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		var login models.UserLogin
 		err := json.NewDecoder(r.Body).Decode(&login)
 		if err != nil {
-			http.Error(w, "Invalid request body", http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body")
 			return
 		}
 
 		// Validate request - basic required fields check
 		if login.Email == "" || login.Password == "" {
-			http.Error(w, "Email and password are required", http.StatusBadRequest)
+			utils.RespondWithError(w, http.StatusBadRequest, "Missing required fields")
 			return
 		}
 
@@ -114,8 +112,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		// Basic email format validation
 		emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$`)
 		if !emailRegex.MatchString(login.Email) {
-			// Use generic error for security (don't reveal if email format is invalid)
-			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			utils.RespondWithError(w, http.StatusUnauthorized, "Invalid credentials")
 			return
 		}
 
@@ -123,9 +120,9 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		if err != nil {
 			switch err {
 			case config.ErrInvalidCredentials, config.ErrUserNotFound:
-				http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+				utils.RespondWithError(w, http.StatusUnauthorized, "Invalid credentials")
 			default:
-				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				utils.RespondWithError(w, http.StatusInternalServerError, "Authentication failed")
 			}
 			return
 		}
@@ -133,7 +130,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 		// Create a new session
 		session, err := AuthService.SessionRepo.Create(user.ID, r.RemoteAddr)
 		if err != nil {
-			http.Error(w, "Failed to create session", http.StatusInternalServerError)
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create session")
 			return
 		}
 
@@ -148,38 +145,38 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 			SameSite: http.SameSiteStrictMode,
 		})
 
-		// Return JSON response only
-		w.Header().Set("Content-Type", "application/json")
+		// Return JSON response
 		response := models.LoginResponse{
 			User:      *user,
 			SessionID: session.SessionID,
 		}
-		json.NewEncoder(w).Encode(response)
+		utils.RespondWithSuccess(w, http.StatusOK, response)
 	}
 }
 
 // LogoutUser handles user logout
 func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			return
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 		}
 
 		// Get the session cookie
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
-			// If no cookie, nothing to do
-			w.WriteHeader(http.StatusOK)
+			// If no cookie, still return success but with a message
+			// will never happen because of the authentication middleware
+			utils.RespondWithSuccess(w, http.StatusOK, map[string]string{
+				"message": "No active session to logout",
+			})
 			return
 		}
 
 		// Delete the session
 		err = AuthService.SessionRepo.Delete(cookie.Value)
 		if err != nil {
-			http.Error(w, "Failed to logout", http.StatusInternalServerError)
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to logout")
 			return
 		}
 
@@ -192,6 +189,8 @@ func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 			HttpOnly: true,
 		})
 
-		w.WriteHeader(http.StatusOK)
+		utils.RespondWithSuccess(w, http.StatusOK, map[string]string{
+			"message": "Successfully logged out",
+		})
 	}
 }
