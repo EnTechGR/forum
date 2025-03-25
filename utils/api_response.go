@@ -11,7 +11,7 @@ func RespondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
 	response, err := json.Marshal(payload)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(`{"success":false,"error":{"code":"internal_error","message":"Failed to encode response"}}`))
+		w.Write([]byte(`{"success":false,"error":{"code":500,"error":"Internal Server Error","message":"Failed to encode response"}}`))
 		return
 	}
 
