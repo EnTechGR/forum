@@ -158,6 +158,7 @@ func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
 			utils.RespondWithError(w, http.StatusMethodNotAllowed, config.ErrNotAllowed.Error())
+			return
 		}
 
 		// Get the session cookie
