@@ -186,8 +186,6 @@ func LogoutUser(AuthService *AuthService) http.HandlerFunc {
 			HttpOnly: true,
 		})
 
-		utils.RespondWithSuccess(w, http.StatusOK, map[string]string{
-			"message": "Successfully logged out",
-		})
+		utils.RespondWithSuccess(w, http.StatusOK, nil)
 	}
 }
