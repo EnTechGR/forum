@@ -18,10 +18,7 @@ All API responses follow a standardized format:
 - `data`: Object containing the response data (only present in successful responses)
 - `error`: String containing error message (only present in error responses)
 
-The API uses standard HTTP status codes:
-- 2xx for successful requests
-- 4xx for client errors
-- 5xx for server errors
+
 
 ## Authentication
 
@@ -46,6 +43,7 @@ Many endpoints require authentication. To authenticate, include the session cook
 | POST   | /api/posts          | Create a new post                          | Yes           |
 | PUT    | /api/posts/:id      | Update a post                              | Yes           |
 | DELETE | /api/posts/:id      | Delete a post                              | Yes           |
+| GET    | /api/users/:id/posts| Get all posts created by a specific user   | Yes           |
 
 ### Comments Routes
 
@@ -68,21 +66,21 @@ Many endpoints require authentication. To authenticate, include the session cook
 
 ### Reactions Routes
 
-| Method | Endpoint                    | Description                  | Auth Required |
-|--------|-----------------------------|------------------------------|---------------|
-| POST   | /api/posts/:id/reactions    | Like/dislike a post          | Yes           |
-| POST   | /api/comments/:id/reactions | Like/dislike a comment       | Yes           |
-| GET    | /api/posts/:id/reactions    | Get reactions for a post     | No            |
-| GET    | /api/comments/:id/reactions | Get reactions for a comment  | No            |
-| GET    | /api/reactions              | Get reactions (with filtering)| No           |
-| DELETE | /api/posts/:id/reactions    | Remove reaction from post    | Yes           |
-| DELETE | /api/comments/:id/reactions | Remove reaction from comment | Yes           |
+| Method | Endpoint                    | Description                   | Auth Required |
+|--------|-----------------------------|-------------------------------|---------------|
+| POST   | /api/posts/:id/reactions    | Like/dislike a post           | Yes           |
+| POST   | /api/comments/:id/reactions | Like/dislike a comment        | Yes           |
+| GET    | /api/posts/:id/reactions    | Get reactions for a post      | No            |
+| GET    | /api/comments/:id/reactions | Get reactions for a comment   | No            |
+| GET    | /api/reactions              | Get reactions (with filtering)| No            |
+| DELETE | /api/posts/:id/reactions    | Remove reaction from post     | Yes           |
+| DELETE | /api/comments/:id/reactions | Remove reaction from comment  | Yes           |
 
 ### User Routes
 
-| Method | Endpoint      | Description            | Auth Required |
-|--------|---------------|------------------------|---------------|
-| GET    | /api/users/me | Get current user profile | Yes         |
+| Method | Endpoint      | Description            vv| Auth Required |
+|--------|---------------|--------------------------|---------------|
+| GET    | /api/users/me | Get current user profile | Yes           |
 
 ### Additional Endpoints
 

@@ -32,7 +32,7 @@ var (
 	ErrUsernameTooShort    = errors.New("username must be between 3 and 15 characters long")
 	ErrRequiredCredentials = errors.New("email and password are required")
 	ErrInvalidPassword     = errors.New("password must contain uppercase, lowercase, number, and special character")
-	ErrPasswordLength      = errors.New("password must be between 1 and 19 characters") // Based on your constants
+	ErrPasswordLength      = errors.New("password must be between 1 and 19 characters") 
 )
 
 // Server Errors
