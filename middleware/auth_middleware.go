@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"forum/config"
 	"forum/models"
 	"forum/repository"
 )
@@ -14,7 +15,7 @@ type AuthMiddleware struct {
 	SessionRepo *repository.SessionRepository
 	UserRepo    *repository.UserRepository
 }
-
+	
 // NewAuthMiddleware creates a new AuthMiddleware
 func NewAuthMiddleware(sessionRepo *repository.SessionRepository, userRepo *repository.UserRepository) *AuthMiddleware {
 	return &AuthMiddleware{
@@ -71,7 +72,7 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			http.Error(w, config.ErrUnauthorized.Error(), http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)

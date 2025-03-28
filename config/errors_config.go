@@ -2,62 +2,47 @@ package config
 
 import "errors"
 
-// Authentication errors
+// Authentication Errors
 var (
 	ErrUserNotFound       = errors.New("user not found")
 	ErrEmailTaken         = errors.New("email is already taken")
 	ErrUsernameTaken      = errors.New("username is already taken")
-	ErrInvalidCredentials = errors.New("invalid credentials")
-	ErrSessionNotFound    = errors.New("session not found")
-	ErrSessionExpired     = errors.New("session expired")
+	ErrInvalidCredentials = errors.New("invalid email or password")
 )
 
-// Validation errors
+// Session Errors
 var (
-	ErrInvalidUsername = errors.New("username must be between 3 and 15 characters and contain only alphanumeric characters and underscores")
-	ErrInvalidEmail    = errors.New("invalid email format")
-	ErrInvalidPassword = errors.New("password must be between 1 and 19 characters") // You should strengthen this requirement
+	ErrSessionNotFound = errors.New("session not found")
+	ErrSessionExpired  = errors.New("session expired")
+	ErrSessionCreation = errors.New("failed to create session")
+	ErrLogoutFailed    = errors.New("failed to logout")
 )
 
-// Post errors
+// Request Errors
 var (
-	ErrPostNotFound   = errors.New("post not found")
-	ErrPostCreation   = errors.New("failed to create post")
-	ErrInvalidContent = errors.New("invalid post content")
+	ErrInvalidRequestBody = errors.New("invalid request body")
+	ErrNotAllowed         = errors.New("method not allowed")
+	ErrBadRequest         = errors.New("bad request")
 )
 
-// Comment errors
+// Validation Errors
 var (
-	ErrCommentNotFound = errors.New("comment not found")
-	ErrCommentCreation = errors.New("failed to create comment")
+	ErrInvalidEmail        = errors.New("invalid email format")
+	ErrInvalidUsername     = errors.New("username can only contain alphanumeric characters and underscores")
+	ErrUsernameTooShort    = errors.New("username must be between 3 and 15 characters long")
+	ErrRequiredCredentials = errors.New("email and password are required")
+	ErrInvalidPassword     = errors.New("password must contain uppercase, lowercase, number, and special character")
+	ErrPasswordLength      = errors.New("password must be between 1 and 19 characters") // Based on your constants
 )
 
-// Reaction errors
+// Server Errors
 var (
-	ErrReactionExists   = errors.New("reaction already exists")
-	ErrReactionNotFound = errors.New("reaction not found")
-	ErrInvalidReaction  = errors.New("invalid reaction type")
+	ErrInternal      = errors.New("internal server error")
+	ErrDatabaseError = errors.New("database error")
 )
 
-// Category errors
+// Authorization Errors
 var (
-	ErrCategoryNotFound = errors.New("category not found")
-)
-
-// Database errors
-var (
-	ErrDatabaseConnection = errors.New("database connection error")
-	ErrTransactionFailed  = errors.New("database transaction failed")
-)
-
-// Authorization errors
-var (
-	ErrUnauthorized       = errors.New("unauthorized access")
-	ErrInsufficientRights = errors.New("insufficient rights to perform this action")
-)
-
-// Request errors
-var (
-	ErrInvalidRequest = errors.New("invalid request")
-	ErrRateLimited    = errors.New("too many requests")
+	ErrUnauthorized = errors.New("unauthorized")
+	ErrForbidden    = errors.New("forbidden")
 )
