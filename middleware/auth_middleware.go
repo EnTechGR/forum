@@ -8,6 +8,7 @@ import (
 	"forum/config"
 	"forum/models"
 	"forum/repository"
+	"forum/utils"
 )
 
 // Authentication middleware checks if the user is authenticated
@@ -15,7 +16,7 @@ type AuthMiddleware struct {
 	SessionRepo *repository.SessionRepository
 	UserRepo    *repository.UserRepository
 }
-	
+
 // NewAuthMiddleware creates a new AuthMiddleware
 func NewAuthMiddleware(sessionRepo *repository.SessionRepository, userRepo *repository.UserRepository) *AuthMiddleware {
 	return &AuthMiddleware{
@@ -27,7 +28,6 @@ func NewAuthMiddleware(sessionRepo *repository.SessionRepository, userRepo *repo
 // Authenticate middleware verifies authentication and sets user in context
 func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
 		// Get the session cookie
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
@@ -72,7 +72,7 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			http.Error(w, config.ErrUnauthorized.Error(), http.StatusUnauthorized)
+			utils.RespondWithError(w, http.StatusUnauthorized, config.ErrUnauthorized.Error())
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -81,7 +81,6 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 
 // GetCurrentUser returns the authenticated user from the context
 func GetCurrentUser(r *http.Request) *models.User {
-
 	userValue := r.Context().Value("user")
 
 	if userValue == nil {
