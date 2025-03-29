@@ -12,3 +12,9 @@ type UserLogin struct {
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required"`
 }
+
+// CreatePostRequest is used for creating new posts
+type CreatePostRequest struct {
+	CategoryName string `json:"category_name" binding:"required"`
+	Content      string `json:"content" binding:"required"`
+}
