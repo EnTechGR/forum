@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"forum/config"
 	"forum/middleware"
 	"forum/models"
 	"forum/repository"
@@ -26,7 +27,7 @@ func CreatePost(PostService *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, config.ErrNotAllowed.Error())
 			return
 		}
 
@@ -34,22 +35,23 @@ func CreatePost(PostService *PostService) http.HandlerFunc {
 		var req models.CreatePostRequest
 		err := json.NewDecoder(r.Body).Decode(&req)
 		if err != nil {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request payload")
+			utils.RespondWithError(w, http.StatusBadRequest, config.ErrInvalidRequest.Error())
 			return
 		}
 
-		// Validate the post content
-		if len(req.Content) == 0 {
-			utils.RespondWithError(w, http.StatusBadRequest, "Post content cannot be empty")
+		// Sanitize content
+		req.Content, err = utils.SanitizeContent(req.Content)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 
 		// Get user
 		user := middleware.GetCurrentUser(r)
 		// Get category ID
-		categoryID, err := PostService.CategoryRepo.GetIDByName(req.CategoryName)
+		categoryID, err := PostService.CategoryRepo.GetCategoryID(req.CategoryName)
 		if err != nil {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid category ID")
+			utils.RespondWithError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 

@@ -11,7 +11,7 @@ var (
 
 	// user errors
 	ErrUserNotFound   = errors.New("user not found")
-	ErrUsernameLen    = errors.New("username must be between 3 and 30 characters long")
+	ErrUsernameLen    = errors.New("username must be between 3 and 15 characters long")
 	ErrUsernameChar   = errors.New("username can only contain alphanumeric characters and underscores")
 	ErrUsernameTaken  = errors.New("username is already taken")
 	ErrUsernameCreate = errors.New("Failed to create user")
@@ -39,4 +39,7 @@ var (
 
 	// Logout errors
 	ErrLogoutFail = errors.New("Failed to logout")
+
+	// category errors
+	ErrCategoryNotFound = errors.New("category not found")
 )
