@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"forum/middleware"
@@ -57,7 +58,7 @@ func GetAllPosts(postService *PostService) http.HandlerFunc {
 	}
 }
 
-// CreatePost handles creating a new post
+// CreatePost handles creating a new post with improved error handling
 func CreatePost(postService *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
@@ -74,6 +75,8 @@ func CreatePost(postService *PostService) http.HandlerFunc {
 			return
 		}
 
+		fmt.Printf("Creating post for user: %s (%s)\n", user.Username, user.ID)
+
 		// Parse request body
 		var postInput struct {
 			CategoryID string `json:"category_id"`
@@ -86,6 +89,10 @@ func CreatePost(postService *PostService) http.HandlerFunc {
 			return
 		}
 
+		// Log the received input
+		fmt.Printf("Post input - Category ID: %s, Content length: %d\n",
+			postInput.CategoryID, len(postInput.Content))
+
 		// Validate request
 		if postInput.CategoryID == "" {
 			utils.RespondWithError(w, http.StatusBadRequest, "Category ID is required")
@@ -94,6 +101,21 @@ func CreatePost(postService *PostService) http.HandlerFunc {
 
 		if postInput.Content == "" {
 			utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
+			return
+		}
+
+		// Check if category exists
+		var categoryExists bool
+		err = postService.PostRepo.DB.QueryRow("SELECT COUNT(*) > 0 FROM categories WHERE category_id = ?",
+			postInput.CategoryID).Scan(&categoryExists)
+		if err != nil {
+			fmt.Printf("Error checking category existence: %v\n", err)
+			utils.RespondWithError(w, http.StatusInternalServerError, "Error validating category")
+			return
+		}
+
+		if !categoryExists {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid category ID: Category does not exist")
 			return
 		}
 
@@ -106,17 +128,12 @@ func CreatePost(postService *PostService) http.HandlerFunc {
 
 		post, err := postService.PostRepo.Create(postCreate)
 		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create post")
+			fmt.Printf("Error creating post: %v\n", err)
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create post: "+err.Error())
 			return
 		}
 
 		// Return response
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		response := models.APIResponse{
-			Success: true,
-			Data:    post,
-		}
-		json.NewEncoder(w).Encode(response)
+		utils.RespondWithJSON(w, http.StatusCreated, post)
 	}
 }
