@@ -68,14 +68,24 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 
 // RequireAuth middleware ensures the user is authenticated
 func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		user := r.Context().Value("user")
-		if user == nil {
-			http.Error(w, "Unauthorized", http.StatusUnauthorized)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        user := r.Context().Value("user")
+        if user == nil {
+            http.Error(w, "Unauthorized", http.StatusUnauthorized)
+            return
+        }
+        
+        // Cast to your User pointer type
+        typedUser, ok := user.(*models.User)
+        if !ok {
+            http.Error(w, "Unauthorized", http.StatusUnauthorized)
+            return
+        }
+        
+        // Add userID to context while preserving existing user
+        ctx := context.WithValue(r.Context(), "userID", typedUser.ID)
+        next.ServeHTTP(w, r.WithContext(ctx))
+    })
 }
 
 // GetCurrentUser returns the authenticated user from the context
@@ -87,10 +97,10 @@ func GetCurrentUser(r *http.Request) *models.User {
 		return nil
 	}
 
-	user, ok := userValue.(*models.User)
+	user, ok := userValue.(models.User)
 	if !ok {
 		return nil
 	}
 
-	return user
+	return &user
 }

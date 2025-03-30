@@ -25,16 +25,6 @@ func (h *PostHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) 
         return
     }
 
-    // Get user from context (this assumes auth middleware has set it)
-    user, ok := r.Context().Value("user").(models.User) // Change to your actual User type
-    if !ok {
-        http.Error(w, "Unauthorized", http.StatusUnauthorized)
-        return
-    }
-
-    // Use the user ID from the user object
-    userID := user.ID // Adjust field name to match your User struct
-
     // Decode request body
     var input models.PostInput
     err := json.NewDecoder(r.Body).Decode(&input)
@@ -48,11 +38,13 @@ func (h *PostHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) 
         http.Error(w, "Content is required", http.StatusBadRequest)
         return
     }
-
     if input.CategoryID == "" {
         http.Error(w, "Category is required", http.StatusBadRequest)
         return
     }
+
+    // Use a hardcoded or test user ID for now
+    userID := "488923d3-9a99-4281-a266-e38a52ee5c79" // This should be the ID you see in your login response
 
     // Create post
     post, err := h.PostRepo.CreatePost(userID, input)

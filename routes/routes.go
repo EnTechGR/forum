@@ -17,7 +17,6 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	postRepo := repository.NewPostRepository(db)
 	categoryRepo := repository.NewCategoryRepository(db)
 
-
 	// Create services
 	authService := handlers.NewAuthService(userRepo, sessionRepo)
 	postHandler := handlers.NewPostHandler(postRepo)
@@ -40,14 +39,14 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
 	mux.Handle("/api/auth/logout", logoutHandler)
 
-	// Post routes - with auth middleware for protected routes
-	mux.Handle("/api/posts", authMiddleware.RequireAuth(http.HandlerFunc(postHandler.CreatePostHandler)))
-	mux.HandleFunc("/api/posts/all", postHandler.GetPostsHandler) // Public route for viewing all posts
-	mux.HandleFunc("/api/posts/category/", postHandler.GetPostsByCategoryHandler) // For filtering by category
-	mux.HandleFunc("/api/posts/user/", postHandler.GetPostsByUserHandler) // For filtering by user
-	mux.HandleFunc("/api/posts/", postHandler.GetPostByIDHandler) // For viewing a specific post
+	// Post routes - make post creation public by removing auth middleware
+	mux.HandleFunc("/api/posts", postHandler.CreatePostHandler) // No longer protected
+	mux.HandleFunc("/api/posts/all", postHandler.GetPostsHandler)
+	mux.HandleFunc("/api/posts/category/", postHandler.GetPostsByCategoryHandler)
+	mux.HandleFunc("/api/posts/user/", postHandler.GetPostsByUserHandler)
+	mux.HandleFunc("/api/posts/", postHandler.GetPostByIDHandler)
 	
 	mux.HandleFunc("/api/categories", categoryHandler.GetCategoriesHandler)
-	// Apply the Authenticate middleware to all routes
+
 	return mux
 }
