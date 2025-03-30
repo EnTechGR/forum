@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"forum/middleware"
 	"forum/models"
@@ -135,5 +136,50 @@ func CreatePost(postService *PostService) http.HandlerFunc {
 
 		// Return response
 		utils.RespondWithJSON(w, http.StatusCreated, post)
+	}
+}
+
+// GetPostByID handles retrieving a specific post by its ID
+func GetPostByID(postService *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET requests
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Extract the path and remove trailing slash if present
+		path := strings.TrimSuffix(r.URL.Path, "/")
+		
+		// Extract the base path prefix
+		basePath := "/api/posts/"
+		if !strings.HasPrefix(path, basePath) {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL format")
+			return
+		}
+		
+		// Get the ID by removing the base path
+		postID := strings.TrimPrefix(path, basePath)
+		
+		if postID == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
+			return
+		}
+
+		// Get the post by ID
+		post, err := postService.PostRepo.GetPostByID(postID)
+		if err != nil {
+			// Check if post was not found
+			if strings.Contains(err.Error(), "post not found") {
+				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
+				return
+			}
+			// For other errors
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
+			return
+		}
+
+		// Return the post data
+		utils.RespondWithJSON(w, http.StatusOK, post)
 	}
 }

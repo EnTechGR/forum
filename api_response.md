@@ -30,16 +30,16 @@ Many endpoints require authentication. To authenticate, include the session cook
 
 | Method | Endpoint            | Description                | Auth Required |
 |--------|---------------------|----------------------------|---------------|
-| POST   | /api/auth/register  | Register a new user        | No            |
-| POST   | /api/auth/login     | Login and get a session    | No            |
-| POST   | /api/auth/logout    | Logout and delete session  | Yes           |
+| POST   | /api/auth/register  | Register a new user        | No            | !!! check !!!
+| POST   | /api/auth/login     | Login and get a session    | No            | !!! check !!!
+| POST   | /api/auth/logout    | Logout and delete session  | Yes           | !!! check !!! 
 
 ### Posts Routes
 
 | Method | Endpoint            | Description                                | Auth Required |
 |--------|---------------------|--------------------------------------------|---------------|
 | GET    | /api/posts          | Get all posts                              | No            |  !!! check !!!
-| GET    | /api/posts/:id      | Get a specific post                        | No            |
+| GET    | /api/posts/:id      | Get a specific post                        | No            |  !!! check !!!
 | POST   | /api/posts/create   | Create a new post                          | Yes           |  !!! check !!! 
 | PUT    | /api/posts/:id      | Update a post                              | Yes           |
 | DELETE | /api/posts/:id      | Delete a post                              | Yes           |

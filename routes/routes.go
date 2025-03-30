@@ -32,12 +32,12 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Define auth routes - public
 	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
 	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))
-
 	// Protected routes - require authentication
 	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
 	mux.Handle("/api/auth/logout", logoutHandler)
-	// GET /api/auth/user - Protected route to get user info
+	
 	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
+	mux.HandleFunc("/api/posts/", handlers.GetPostByID(postService))
 
 	// POST /api/posts/create - Protected route to create a post
 	createPostHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreatePost(postService)))

@@ -1,4 +1,6 @@
 # Instructions
+
+
 # Register a new user
 
 curl -X POST http://localhost:8080/api/auth/register \
@@ -26,7 +28,7 @@ curl -X GET http://localhost:8080/ \
 curl -X POST http://localhost:8080/api/posts/create \
   -H "Content-Type: application/json" \
   -b cookies.txt \
-  -d '{"category_id":"681027fd-9ca5-4e47-a69a-98f0b557461a", "content":"This is a test post created with curl!"}' | jq
+  -d '{"category_id":"380a154c-84c1-4fc8-9044-1e4e7f02edde", "content":"This is a test post created with curl!"}' | jq
 
 
 # Get all Posts
@@ -34,6 +36,10 @@ curl -X POST http://localhost:8080/api/posts/create \
 curl -X GET http://localhost:8080/api/posts \
   -H "Content-Type: application/json" | jq
 
+
+## Get a specific post 
+
+curl -X GET http://localhost:8080/api/posts/41f1a9c6-542e-4036-bf19-c8bd78853410 | jq
 
 # Logout
 
