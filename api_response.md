@@ -57,7 +57,7 @@ Many endpoints require authentication. To authenticate, include the session cook
 | DELETE | /api/comments/:id        | Delete a comment                 | Yes           |
 
 ### Categories Routes
-
+    
 | Method | Endpoint                 | Description                | Auth Required |
 |--------|--------------------------|----------------------------|---------------|
 | GET    | /api/categories          | Get all categories         | No            |

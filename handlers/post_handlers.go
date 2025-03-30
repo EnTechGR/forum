@@ -148,20 +148,17 @@ func GetPostByID(postService *PostService) http.HandlerFunc {
 			return
 		}
 
-		// Extract the path and remove trailing slash if present
-		path := strings.TrimSuffix(r.URL.Path, "/")
-		
 		// Extract the base path prefix
 		basePath := "/api/posts/"
-		if !strings.HasPrefix(path, basePath) {
+		if !strings.HasPrefix(r.URL.Path, basePath) {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL format")
 			return
 		}
-		
+
 		// Get the ID by removing the base path
-		postID := strings.TrimPrefix(path, basePath)
-		
-		if postID == "" {
+		postID := strings.TrimPrefix(r.URL.Path, basePath)
+
+		if postID == "" || strings.Contains(postID, "/") {
 			utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
 			return
 		}

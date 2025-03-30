@@ -45,3 +45,4 @@ curl -X GET http://localhost:8080/api/posts/41f1a9c6-542e-4036-bf19-c8bd78853410
 
 curl -X POST http://localhost:8080/api/auth/logout \
   -b cookies.txt | jq
+
