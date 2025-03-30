@@ -40,7 +40,7 @@ Many endpoints require authentication. To authenticate, include the session cook
 |--------|---------------------|--------------------------------------------|---------------|
 | GET    | /api/posts          | Get all posts (with filtering options)     | No            |
 | GET    | /api/posts/:id      | Get a specific post                        | No            |
-| POST   | /api/posts          | Create a new post                          | Yes           |
+| POST   | /api/posts/create   | Create a new post                          | Yes           |
 | PUT    | /api/posts/:id      | Update a post                              | Yes           |
 | DELETE | /api/posts/:id      | Delete a post                              | Yes           |
 | GET    | /api/users/:id/posts| Get all posts created by a specific user   | Yes           |

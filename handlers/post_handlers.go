@@ -1,0 +1,122 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"forum/middleware"
+	"forum/models"
+	"forum/repository"
+	"forum/utils"
+)
+
+// PostService handles post-related requests
+type PostService struct {
+	PostRepo *repository.PostRepository
+}
+
+// NewPostService creates a new PostService
+func NewPostService(postRepo *repository.PostRepository) *PostService {
+	return &PostService{
+		PostRepo: postRepo,
+	}
+}
+
+// GetAllPosts handles retrieving all posts with optional filtering
+func GetAllPosts(postService *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET requests
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Extract filter parameters from query string
+		filter := make(map[string]interface{})
+
+		// Category filter
+		categoryID := r.URL.Query().Get("category_id")
+		if categoryID != "" {
+			filter["category_id"] = categoryID
+		}
+
+		// Get posts
+		posts, err := postService.PostRepo.GetAll(filter)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
+			return
+		}
+
+		// Return response
+		w.Header().Set("Content-Type", "application/json")
+		response := models.APIResponse{
+			Success: true,
+			Data:    posts,
+		}
+		json.NewEncoder(w).Encode(response)
+	}
+}
+
+// CreatePost handles creating a new post
+func CreatePost(postService *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow POST requests
+		if r.Method != http.MethodPost {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Get the authenticated user (already checked by RequireAuth middleware)
+		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			// This shouldn't happen due to RequireAuth, but check as a safety measure
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
+
+		// Parse request body
+		var postInput struct {
+			CategoryID string `json:"category_id"`
+			Content    string `json:"content"`
+		}
+
+		err := json.NewDecoder(r.Body).Decode(&postInput)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
+			return
+		}
+
+		// Validate request
+		if postInput.CategoryID == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Category ID is required")
+			return
+		}
+
+		if postInput.Content == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
+			return
+		}
+
+		// Create post
+		postCreate := models.PostCreate{
+			UserID:     user.ID,
+			CategoryID: postInput.CategoryID,
+			Content:    postInput.Content,
+		}
+
+		post, err := postService.PostRepo.Create(postCreate)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create post")
+			return
+		}
+
+		// Return response
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		response := models.APIResponse{
+			Success: true,
+			Data:    post,
+		}
+		json.NewEncoder(w).Encode(response)
+	}
+}
