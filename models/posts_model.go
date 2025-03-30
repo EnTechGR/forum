@@ -14,6 +14,7 @@ type Post struct {
 	Content      string     `json:"content"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	Comments     int        `json:"comments"`
 	Likes        int        `json:"likes"`
 	Dislikes     int        `json:"dislikes"`
 }
