@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"forum/config"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -18,28 +19,29 @@ func createTables(db *sql.DB) error {
 	// Define all table creation SQL statements
 	tableStatements := []string{
 		// Users table
-		`CREATE TABLE IF NOT EXISTS user (
+		fmt.Sprintf(`
+		CREATE TABLE IF NOT EXISTS user (
     		user_id TEXT PRIMARY KEY,
     		username TEXT NOT NULL UNIQUE 
-        		CHECK (length(username) >= 3 AND length(username) <= 15)
-        		CHECK (username GLOB '[a-zA-Z0-9_]*')
-        		CHECK (username NOT GLOB '*[^a-zA-Z0-9_]*'),
+        		CHECK (length(username) >= %d AND length(username) <= %d AND username GLOB '[a-zA-Z0-9_]*' AND username NOT GLOB '*[^a-zA-Z0-9_]*'),
     		email TEXT NOT NULL UNIQUE,
     		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-		);`,
+		);`, config.MIN_USERNAME_LEN, config.MAX_USERNAME_LEN),
 
 		// User authentication table
-		`CREATE TABLE IF NOT EXISTS user_auth (
+		fmt.Sprintf(`
+		CREATE TABLE IF NOT EXISTS user_auth (
     		user_id TEXT PRIMARY KEY,
     		password_hash TEXT NOT NULL 
-        		CHECK (length(password_hash) = 60),
+        		CHECK (length(password_hash) = %d),
     		FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
-		);`,
+		);`,config.PASSWORD_HASH_LEN),
+		
 
 		// Sessions table
 		`CREATE TABLE IF NOT EXISTS sessions (
-			user_id TEXT PRIMARY KEY,
-			session_id TEXT NOT NULL UNIQUE,
+			user_id TEXT NOT NULL,
+			session_id TEXT PRIMARY KEY,
 			ip_address TEXT,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			expires_at TIMESTAMP NOT NULL,
@@ -57,7 +59,7 @@ func createTables(db *sql.DB) error {
 		`CREATE TABLE IF NOT EXISTS posts (
 			post_id TEXT PRIMARY KEY,
 			user_id TEXT NOT NULL,
-			category_id INTEGER NOT NULL,
+			category_id TEXT NOT NULL,
 			content TEXT NOT NULL,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at TIMESTAMP,
@@ -81,15 +83,30 @@ func createTables(db *sql.DB) error {
 		`CREATE TABLE IF NOT EXISTS reactions (
     		reaction_id TEXT PRIMARY KEY,
     		user_id TEXT NOT NULL,
-    		reaction_type INTEGER NOT NULL, -- 1 for like, 2 for dislike
+    		reaction_type INTEGER NOT NULL CHECK (reaction_type IN (1, 2)), -- 1 for like, 2 for dislike
     		comment_id TEXT,
     		post_id TEXT,
     		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     		FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
     		FOREIGN KEY (comment_id) REFERENCES comments(comment_id) ON DELETE CASCADE,
     		FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
-    		CHECK ((post_id IS NULL AND comment_id IS NOT NULL) OR (post_id IS NOT NULL AND comment_id IS NULL))
+    		CHECK ((post_id IS NULL AND comment_id IS NOT NULL) OR (post_id IS NOT NULL AND comment_id IS NULL)),
+    		UNIQUE(user_id, post_id),
+    		UNIQUE(user_id, comment_id)
 		);`,
+
+		// Triggers for updated_at timestamps
+		`CREATE TRIGGER IF NOT EXISTS update_post_timestamp 
+		AFTER UPDATE ON posts
+		BEGIN
+			UPDATE posts SET updated_at = CURRENT_TIMESTAMP WHERE post_id = NEW.post_id;
+		END;`,
+
+		`CREATE TRIGGER IF NOT EXISTS update_comment_timestamp 
+		AFTER UPDATE ON comments
+		BEGIN
+			UPDATE comments SET updated_at = CURRENT_TIMESTAMP WHERE comment_id = NEW.comment_id;
+		END;`,
 	}
 
 	// Execute each table creation statement
