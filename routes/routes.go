@@ -38,6 +38,9 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Define category routes - public
 	mux.HandleFunc("/api/categories", handlers.GetAllCategories(categoryService))
 
+	// Define post routes - public
+	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
+
 	// Protected routes - require authentication
 	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
 	mux.Handle("/api/auth/logout", logoutHandler)

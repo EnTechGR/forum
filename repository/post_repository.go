@@ -55,3 +55,49 @@ func (r *PostRepository) Create(userID, categoryID, content string) (*models.Pos
 	}
 	return post, nil
 }
+
+// GetAllPosts retrieves all posts from the database
+// GetAllPosts retrieves all posts with user and category information
+func (r *PostRepository) GetAllPosts() ([]models.PostResponse, error) {
+	query := `
+        SELECT p.post_id, u.username, c.category_name, p.content, p.created_at, p.updated_at 
+        FROM posts p
+        JOIN user u ON p.user_id = u.user_id
+        JOIN categories c ON p.category_id = c.category_id
+        ORDER BY p.created_at DESC
+    `
+	rows, err := r.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []models.PostResponse
+	for rows.Next() {
+		var post models.PostResponse
+		var updatedAt sql.NullTime // Use sql.NullTime for nullable time columns
+
+		err := rows.Scan(
+			&post.ID,
+			&post.Username,
+			&post.CategoryName,
+			&post.Content,
+			&post.CreatedAt,
+			&updatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		// Only set UpdatedAt if it's not NULL
+		if updatedAt.Valid {
+			post.UpdatedAt = &updatedAt.Time
+		} else {
+			post.UpdatedAt = nil // Explicitly set to nil for NULL values
+		}
+
+		posts = append(posts, post)
+	}
+
+	return posts, nil
+}

@@ -32,6 +32,19 @@ func (r *CategoryRepository) GetCategoryID(name string) (string, error) {
 	return id, nil
 }
 
+// GetCategoryName retrieves the category name by its ID
+func (r *CategoryRepository) GetCategoryName(id string) (string, error) {
+	var name string
+	err := r.DB.QueryRow("SELECT category_name FROM categories WHERE category_id = ?", id).Scan(&name)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "", config.ErrCategoryNotFound
+		}
+		return "", err
+	}
+	return name, nil
+}
+
 // GetAllCategories retrieves all categories from the database
 func (r *CategoryRepository) GetAllCategories() ([]models.Category, error) {
 	rows, err := r.DB.Query("SELECT category_id, category_name FROM categories")

@@ -1,10 +1,10 @@
 package handlers
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"forum/repository"
+	"forum/utils"
 )
 
 type CategoryService struct {
@@ -29,7 +29,6 @@ func GetAllCategories(CategoryService *CategoryService) http.HandlerFunc {
 			return
 		}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(categories)
+		utils.RespondWithSuccess(w, http.StatusOK, categories)
 	}
 }

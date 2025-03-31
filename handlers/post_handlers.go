@@ -65,3 +65,22 @@ func CreatePost(PostService *PostService) http.HandlerFunc {
 		utils.RespondWithSuccess(w, http.StatusCreated, post)
 	}
 }
+
+func GetAllPosts(PostService *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET requests
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, config.ErrNotAllowed.Error())
+			return
+		}
+
+		posts, err := PostService.PostRepo.GetAllPosts()
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// Respond with the posts
+		utils.RespondWithSuccess(w, http.StatusOK, posts)
+	}
+}
