@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"html"
-	"regexp"
 	"strings"
 )
 
@@ -23,10 +22,6 @@ func SanitizeContent(content string) (string, error) {
 	// nornalize new lines
 	content = strings.ReplaceAll(content, "\r\n", "\n")
 	content = strings.ReplaceAll(content, "\r", "\n")
-
-	// remove non-printable characters
-	re := regexp.MustCompile(`[\x00-\x1F\x7F]`)
-	content = re.ReplaceAllString(content, "")
 
 	// Check for empty content
 	if strings.TrimSpace(content) == "" {

@@ -3,6 +3,7 @@ package repository
 import (
 	"database/sql"
 	"forum/config"
+	"forum/models"
 )
 
 type CategoryRepository struct {
@@ -29,4 +30,25 @@ func (r *CategoryRepository) GetCategoryID(name string) (string, error) {
 	}
 
 	return id, nil
+}
+
+// GetAllCategories retrieves all categories from the database
+func (r *CategoryRepository) GetAllCategories() ([]models.Category, error) {
+	rows, err := r.DB.Query("SELECT category_id, category_name FROM categories")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var categories []models.Category
+	for rows.Next() {
+		var category models.Category
+		err := rows.Scan(&category.ID, &category.Name)
+		if err != nil {
+			return nil, err
+		}
+		categories = append(categories, category)
+	}
+
+	return categories, nil
 }
