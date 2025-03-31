@@ -25,6 +25,19 @@ curl -X POST http://localhost:8080/api/auth/logout \
   
 
 ## Create a new post
-curl -X POST http://localhost:8080/api/auth/posts/create \
+curl -X POST http://localhost:8080/api/posts \
   -H "Content-Type: application/json" \
-  -d '{"categrory_name":"Golang","content":"My first ever post"}' 
+  -d '{"category_name":"Golang","content":"My first ever post"}' \
+  -b cookies.txt
+
+## Get All Posts
+curl -X GET http://localhost:8080/api/posts \
+  -b cookies.txt
+
+## Get Post by ID
+curl -X GET http://localhost:8080/api/posts/[post_id] \ 
+  -b cookies.txt
+
+## Get Post by Category
+curl -X GET http://localhost:8080/api/posts/category/[category_id] \
+  -b cookies.txt
