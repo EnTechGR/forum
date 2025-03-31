@@ -37,7 +37,6 @@ func main() {
 		// If the host part is empty, default to localhost:8080
 		fmt.Println("Revert to default")
 		host = "localhost:8080"
-
 	}
 
 	// Initialize database

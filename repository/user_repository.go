@@ -151,7 +151,7 @@ func (r *UserRepository) GetAuthByUserID(userID string) (*models.UserAuth, error
 }
 
 // Authenticate validates a user's login credentials
-func (r *UserRepository) Authenticate(login models.UserLogin) (*models.User, error) {
+func (r *UserRepository) AuthenticateLogin(login models.UserLogin) (*models.User, error) {
 	// Get the user by email
 	user, err := r.GetByEmail(login.Email)
 	if err != nil {

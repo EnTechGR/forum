@@ -8,3 +8,17 @@ const (
 	// Password constraints
 	PASSWORD_HASH_LEN = 60
 )
+
+// Define the categories to add
+var Categories = []string {
+	"General Discussion",
+	"Programming",
+	"Golang",
+	"Web Development",
+	"Database Systems",
+	"DevOps",
+	"Mobile Development",
+	"Machine Learning",
+	"Security",
+	"Off-Topic",
+}

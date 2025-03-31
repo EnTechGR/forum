@@ -3,20 +3,27 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"forum/utils"
+	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 )
 
 // InitDB initializes the database only if it does not exist
 func InitDB() (*sql.DB, error) {
+	err := utils.LoadEnv(".env")
+	if err != nil {
+		log.Fatal(err)
+	}
 	dbDir := "./database"
 	if err := os.MkdirAll(dbDir, 0755); err != nil {
 		return nil, fmt.Errorf("failed to create database directory: %v", err)
 	}
 
-	dbPath := filepath.Join(dbDir, "forum.db")
+	dbPath := filepath.Join(dbDir, os.Getenv("DB_FILE"))
 
 	// Check if the database file exists
 	dbExists := true
@@ -37,7 +44,9 @@ func InitDB() (*sql.DB, error) {
 	}
 
 	// Set connection pool settings
-	db.SetMaxOpenConns(10)
+	db.SetMaxOpenConns(10)                  // Max 10 concurrent connections
+	db.SetMaxIdleConns(5)                   // Keep 5 idle connections
+	db.SetConnMaxLifetime(30 * time.Minute) // Refresh connections every 30 minutes
 
 	// If the database didn't exist before, create schema and populate data
 	if !dbExists {

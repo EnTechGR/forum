@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"forum/config"
 	"forum/utils"
 )
 
@@ -17,20 +18,6 @@ func populateCategories(db *sql.DB) error {
 	// If categories already exist, skip population
 	if count > 0 {
 		return nil
-	}
-
-	// Define the categories to add
-	categories := []string{
-		"General Discussion",
-		"Programming",
-		"Golang",
-		"Web Development",
-		"Database Systems",
-		"DevOps",
-		"Mobile Development",
-		"Machine Learning",
-		"Security",
-		"Off-Topic",
 	}
 
 	// Start a transaction
@@ -48,7 +35,7 @@ func populateCategories(db *sql.DB) error {
 	defer stmt.Close()
 
 	// Insert each category with an auto-incremented number starting from 1
-	for i, category := range categories {
+	for i, category := range config.Categories {
 		categoryID := utils.GenerateUUID()
 		categoryNumber := i + 1
 

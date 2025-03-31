@@ -119,7 +119,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 			return
 		}
 
-		user, err := AuthService.UserRepo.Authenticate(login)
+		user, err := AuthService.UserRepo.AuthenticateLogin(login)
 		if err != nil {
 			switch err {
 			case config.ErrInvalidCredentials, config.ErrUserNotFound:
