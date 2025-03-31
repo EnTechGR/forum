@@ -74,19 +74,20 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
             http.Error(w, "Unauthorized", http.StatusUnauthorized)
             return
         }
-        
-        // Cast to your User pointer type
+
+        // Ensure user is correctly typed
         typedUser, ok := user.(*models.User)
         if !ok {
             http.Error(w, "Unauthorized", http.StatusUnauthorized)
             return
         }
-        
+
         // Add userID to context while preserving existing user
         ctx := context.WithValue(r.Context(), "userID", typedUser.ID)
         next.ServeHTTP(w, r.WithContext(ctx))
     })
 }
+
 
 // GetCurrentUser returns the authenticated user from the context
 func GetCurrentUser(r *http.Request) *models.User {

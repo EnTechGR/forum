@@ -40,7 +40,7 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	mux.Handle("/api/auth/logout", logoutHandler)
 
 	// Post routes - make post creation public by removing auth middleware
-	mux.HandleFunc("/api/posts", postHandler.CreatePostHandler) // No longer protected
+	mux.Handle("/api/posts", authMiddleware.RequireAuth(http.HandlerFunc(postHandler.CreatePostHandler))) // No longer protected
 	mux.HandleFunc("/api/posts/all", postHandler.GetPostsHandler)
 	mux.HandleFunc("/api/posts/category/", postHandler.GetPostsByCategoryHandler)
 	mux.HandleFunc("/api/posts/user/", postHandler.GetPostsByUserHandler)
@@ -48,5 +48,5 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	
 	mux.HandleFunc("/api/categories", categoryHandler.GetCategoriesHandler)
 
-	return mux
+	return authMiddleware.Authenticate(mux)
 }

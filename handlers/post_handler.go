@@ -25,6 +25,13 @@ func (h *PostHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) 
         return
     }
 
+    // Get the authenticated user from context
+    user, ok := r.Context().Value("user").(*models.User)
+    if !ok || user == nil {
+        http.Error(w, "Unauthorized", http.StatusUnauthorized)
+        return
+    }
+
     // Decode request body
     var input models.PostInput
     err := json.NewDecoder(r.Body).Decode(&input)
@@ -43,11 +50,8 @@ func (h *PostHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) 
         return
     }
 
-    // Use a hardcoded or test user ID for now
-    userID := "488923d3-9a99-4281-a266-e38a52ee5c79" // This should be the ID you see in your login response
-
-    // Create post
-    post, err := h.PostRepo.CreatePost(userID, input)
+    // Create post with authenticated user ID
+    post, err := h.PostRepo.CreatePost(user.ID, input)
     if err != nil {
         http.Error(w, "Failed to create post: "+err.Error(), http.StatusInternalServerError)
         return
@@ -58,6 +62,7 @@ func (h *PostHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) 
     w.WriteHeader(http.StatusCreated)
     json.NewEncoder(w).Encode(post)
 }
+
 
 func (h *PostHandler) GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 	// Only allow GET method
