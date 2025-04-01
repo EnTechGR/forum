@@ -12,14 +12,12 @@ import (
 
 type CommentService struct {
 	CommentRepo *repository.CommentRepository
-	PostRepo    *repository.PostRepository
 }
 
 // NewCommentService creates a new CommentService
-func NewCommentService(commentRepo *repository.CommentRepository, postRepo *repository.PostRepository) *CommentService {
+func NewCommentService(commentRepo *repository.CommentRepository) *CommentService {
 	return &CommentService{
 		CommentRepo: commentRepo,
-		PostRepo:    postRepo,
 	}
 }
 

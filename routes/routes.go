@@ -22,7 +22,7 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	authService := handlers.NewAuthService(userRepo, sessionRepo)
 	postService := handlers.NewPostService(postRepo, categoryRepo)
 	categoryService := handlers.NewCategoryService(categoryRepo)
-	commentService := handlers.NewCommentService(commentRepo, postRepo)
+	commentService := handlers.NewCommentService(commentRepo)
 
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(sessionRepo, userRepo)
