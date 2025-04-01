@@ -108,8 +108,9 @@ func handleCreatePost(ps *PostService, w http.ResponseWriter, r *http.Request, u
 		return
 	}
 
-	if postInput.Content == "" {
-		utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
+	err = utils.ValidateContent(postInput.Content)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid content: "+err.Error())
 		return
 	}
 

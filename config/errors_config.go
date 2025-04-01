@@ -32,7 +32,7 @@ var (
 	ErrUsernameTooShort    = errors.New("username must be between 3 and 15 characters long")
 	ErrRequiredCredentials = errors.New("email and password are required")
 	ErrInvalidPassword     = errors.New("password must contain uppercase, lowercase, number, and special character")
-	ErrPasswordLength      = errors.New("password must be between 1 and 19 characters") 
+	ErrPasswordLength      = errors.New("password must be between 1 and 19 characters")
 )
 
 // Server Errors
@@ -45,4 +45,11 @@ var (
 var (
 	ErrUnauthorized = errors.New("unauthorized")
 	ErrForbidden    = errors.New("forbidden")
+)
+
+// Content Errors
+var (
+	ErrContentEmpty    = errors.New("content cannot be empty")
+	ErrContentTooLong  = errors.New("content exceeds maximum length")
+	ErrContentTooShort = errors.New("content is too short")
 )

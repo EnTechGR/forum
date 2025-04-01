@@ -50,3 +50,22 @@ func ValidatePassword(password string) error {
 
 	return nil
 }
+
+// ValidateContent checks if the content meets length requirements
+func ValidateContent(content string) error {
+	// Check if content is empty
+	if content == "" {
+		return config.ErrContentEmpty
+	}
+
+	// Check content length
+	if len(content) < config.MIN_CONTENT_LEN {
+		return config.ErrContentTooShort
+	}
+
+	if len(content) > config.MAX_CONTENT_LEN {
+		return config.ErrContentTooLong
+	}
+
+	return nil
+}
