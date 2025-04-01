@@ -8,7 +8,6 @@ import (
 	"forum/repository"
 	"forum/utils"
 	"net/http"
-	"strings"
 )
 
 type PostService struct {
@@ -89,7 +88,7 @@ func GetAllPosts(PostService *PostService) http.HandlerFunc {
 	}
 }
 
-// GetPostByID handles the retrieval of a post by its ID
+// GetPostByID handles the retrieval of a post by its ID with all comments
 func GetPostByID(PostService *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET requests
@@ -98,41 +97,35 @@ func GetPostByID(PostService *PostService) http.HandlerFunc {
 			return
 		}
 
-		// Extract ID from path
-		path := strings.TrimPrefix(r.URL.Path, "/api/posts/")
-		if path == "" || strings.Contains(path, "/") {
-			utils.RespondWithError(w, http.StatusBadRequest, config.ErrInvalidRequest.Error())
-			return
-		}
-		postID := path
+		// Get post ID from path parameter
+		postID := r.PathValue("id")
 
-		post, err := PostService.PostRepo.GetPostByID(postID)
+		// Get the single post with comments
+		singlePost, err := PostService.PostRepo.GetPostWithComments(postID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
-		// Respond with the post
-		utils.RespondWithSuccess(w, http.StatusOK, post)
+		// Respond with the complete post data
+		utils.RespondWithSuccess(w, http.StatusOK, singlePost)
 	}
 }
 
 // GetPostsByCategory handles the retrieval of posts by category
 func GetPostsByCategory(PostService *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+
 		// Only allow GET requests
 		if r.Method != http.MethodGet {
 			utils.RespondWithError(w, http.StatusMethodNotAllowed, config.ErrNotAllowed.Error())
 			return
 		}
 
-		// Extract category ID from path
-		categoryID := strings.TrimPrefix(r.URL.Path, "/api/posts/category/")
-		if categoryID == "" {
-			utils.RespondWithError(w, http.StatusBadRequest, config.ErrInvalidRequest.Error())
-			return
-		}
+		// Get category ID from path
+		categoryID := r.PathValue("categoryID")
 
+		// Get posts for this category
 		posts, err := PostService.PostRepo.GetPostsByCategory(categoryID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())

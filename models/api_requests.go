@@ -18,3 +18,8 @@ type CreatePostRequest struct {
 	CategoryName string `json:"category_name" binding:"required"`
 	Content      string `json:"content" binding:"required"`
 }
+
+// CreateCommentRequest is used for creating new comments
+type CreateCommentRequest struct {
+	Content string `json:"content" binding:"required"`
+}

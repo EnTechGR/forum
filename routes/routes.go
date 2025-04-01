@@ -16,11 +16,13 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	sessionRepo := repository.NewSessionRepository(db)
 	categoryRepo := repository.NewCategoryRepository(db)
 	postRepo := repository.NewPostRepository(db)
+	commentRepo := repository.NewCommentRepository(db)
 
 	// Create services
 	authService := handlers.NewAuthService(userRepo, sessionRepo)
 	postService := handlers.NewPostService(postRepo, categoryRepo)
 	categoryService := handlers.NewCategoryService(categoryRepo)
+	commentService := handlers.NewCommentService(commentRepo, postRepo)
 
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(sessionRepo, userRepo)
@@ -40,8 +42,8 @@ func SetupRoutes(db *sql.DB) http.Handler {
 
 	// Define post routes - public
 	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
-	mux.HandleFunc("/api/posts/", handlers.GetPostByID(postService))
-	mux.HandleFunc("/api/posts/category/", handlers.GetPostsByCategory(postService))
+	mux.HandleFunc("/api/posts/{id}", handlers.GetPostByID(postService))
+	mux.HandleFunc("/api/posts-category/{categoryID}", handlers.GetPostsByCategory(postService))
 
 	// Protected routes - require authentication
 	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
@@ -49,6 +51,9 @@ func SetupRoutes(db *sql.DB) http.Handler {
 
 	createPostHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreatePost(postService)))
 	mux.Handle("/api/posts/create", createPostHandler)
+
+	createCommentHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreateComment(commentService)))
+	mux.Handle("/api/posts/{id}/comment", createCommentHandler)
 
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)

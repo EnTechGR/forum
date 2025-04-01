@@ -146,8 +146,8 @@ func (r *PostRepository) GetAllPosts() ([]models.PostResponse, error) {
 	return posts, nil
 }
 
-// GetPostByID retrieves a post by its ID with likes, dislikes, and comment counts
-func (r *PostRepository) GetPostByID(postID string) (*models.PostResponse, error) {
+// GetPostWithComments retrieves a post by its ID along with all its comments
+func (r *PostRepository) GetPostWithComments(postID string) (*models.SinglePostResponse, error) {
 	// Start a transaction
 	tx, err := r.DB.Begin()
 	if err != nil {
@@ -155,8 +155,8 @@ func (r *PostRepository) GetPostByID(postID string) (*models.PostResponse, error
 	}
 	defer tx.Rollback()
 
-	// Single query with subqueries for counts
-	query := `
+	// First, get the post details with reaction counts
+	postQuery := `
 		SELECT 
 			p.post_id, 
 			u.username, 
@@ -166,26 +166,26 @@ func (r *PostRepository) GetPostByID(postID string) (*models.PostResponse, error
 			p.updated_at,
 			(SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
 			(SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes,
-			(SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comments
+			(SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		JOIN categories c ON p.category_id = c.category_id
 		WHERE p.post_id = ?
 	`
 
-	var post models.PostResponse
+	var singlePost models.SinglePostResponse
 	var updatedAt sql.NullTime
 
-	err = tx.QueryRow(query, postID).Scan(
-		&post.ID,
-		&post.Username,
-		&post.CategoryName,
-		&post.Content,
-		&post.CreatedAt,
+	err = tx.QueryRow(postQuery, postID).Scan(
+		&singlePost.ID,
+		&singlePost.Username,
+		&singlePost.CategoryName,
+		&singlePost.Content,
+		&singlePost.CreatedAt,
 		&updatedAt,
-		&post.Likes,
-		&post.Dislikes,
-		&post.Comments,
+		&singlePost.Likes,
+		&singlePost.Dislikes,
+		&singlePost.CommentCount,
 	)
 
 	if err != nil {
@@ -196,17 +196,70 @@ func (r *PostRepository) GetPostByID(postID string) (*models.PostResponse, error
 	}
 
 	if updatedAt.Valid {
-		post.UpdatedAt = &updatedAt.Time
-	} else {
-		post.UpdatedAt = nil
+		singlePost.UpdatedAt = &updatedAt.Time
 	}
+
+	// Now, get all comments for this post
+	commentsQuery := `
+		SELECT 
+			c.comment_id, 
+			u.username, 
+			c.content, 
+			c.created_at, 
+			c.updated_at,
+			(SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 1) AS likes,
+			(SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 2) AS dislikes
+		FROM comments c
+		JOIN user u ON c.user_id = u.user_id
+		WHERE c.post_id = ?
+		ORDER BY c.created_at ASC
+	`
+
+	rows, err := tx.Query(commentsQuery, postID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query comments: %v", err)
+	}
+	defer rows.Close()
+
+	var comments []models.Comment
+	for rows.Next() {
+		var comment models.Comment
+		var commentUpdatedAt sql.NullTime
+
+		err := rows.Scan(
+			&comment.ID,
+			&comment.Username,
+			&comment.Content,
+			&comment.CreatedAt,
+			&commentUpdatedAt,
+			&comment.Likes,
+			&comment.Dislikes,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan comment row: %v", err)
+		}
+
+		if commentUpdatedAt.Valid {
+			comment.UpdatedAt = &commentUpdatedAt.Time
+		}
+
+		comments = append(comments, comment)
+	}
+
+	// Check for errors from iterating over rows
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over comment rows: %v", err)
+	}
+
+	// Assign comments to the post
+	singlePost.Comments = comments
 
 	// Commit the transaction
 	if err = tx.Commit(); err != nil {
 		return nil, fmt.Errorf("failed to commit transaction: %v", err)
 	}
 
-	return &post, nil
+	return &singlePost, nil
 }
 
 // GetPostsByCategory retrieves posts by category ID with engagement metrics

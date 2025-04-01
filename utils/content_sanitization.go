@@ -25,7 +25,7 @@ func SanitizeContent(content string) (string, error) {
 
 	// Check for empty content
 	if strings.TrimSpace(content) == "" {
-		return "", errors.New("post content cannot be empty")
+		return "", errors.New("content cannot be empty")
 	}
 
 	// check if content exceeds max length
