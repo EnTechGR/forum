@@ -3,19 +3,11 @@ package handlers
 import (
 	"net/http"
 
-	"forum/repository"
+	"forum/services"
 	"forum/utils"
 )
 
-type CategoryService struct {
-	CategoryRepo *repository.CategoryRepository
-}
-
-func NewCategoryService(categoryRepo *repository.CategoryRepository) *CategoryService {
-	return &CategoryService{CategoryRepo: categoryRepo}
-}
-
-func GetAllCategories(CategoryService *CategoryService) http.HandlerFunc {
+func GetAllCategories(CategoryService *services.CategoryService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET method
 		if r.Method != http.MethodGet {

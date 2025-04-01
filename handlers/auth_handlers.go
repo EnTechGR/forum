@@ -8,26 +8,12 @@ import (
 
 	"forum/config"
 	"forum/models"
-	"forum/repository"
+	"forum/services"
 	"forum/utils"
 )
 
-// AuthService handles authentication-related requests
-type AuthService struct {
-	UserRepo    *repository.UserRepository
-	SessionRepo *repository.SessionRepository
-}
-
-// AuthService creates a new AuthService
-func NewAuthService(userRepo *repository.UserRepository, sessionRepo *repository.SessionRepository) *AuthService {
-	return &AuthService{
-		UserRepo:    userRepo,
-		SessionRepo: sessionRepo,
-	}
-}
-
 // RegisterUser handles user registration
-func RegisterUser(AuthService *AuthService) http.HandlerFunc {
+func RegisterUser(AuthService *services.AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -82,7 +68,7 @@ func RegisterUser(AuthService *AuthService) http.HandlerFunc {
 }
 
 // LoginUser handles user login
-func LoginUser(AuthService *AuthService) http.HandlerFunc {
+func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -153,7 +139,7 @@ func LoginUser(AuthService *AuthService) http.HandlerFunc {
 }
 
 // LogoutUser handles user logout
-func LogoutUser(AuthService *AuthService) http.HandlerFunc {
+func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {

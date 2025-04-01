@@ -5,26 +5,13 @@ import (
 	"forum/config"
 	"forum/middleware"
 	"forum/models"
-	"forum/repository"
+	"forum/services"
 	"forum/utils"
 	"net/http"
 )
 
-type PostService struct {
-	PostRepo     *repository.PostRepository
-	CategoryRepo *repository.CategoryRepository
-}
-
-// NewPostService creates a new PostService
-func NewPostService(postRepo *repository.PostRepository, categoryRepo *repository.CategoryRepository) *PostService {
-	return &PostService{
-		PostRepo:     postRepo,
-		CategoryRepo: categoryRepo,
-	}
-}
-
 // CreatePost handles the creation of a new post
-func CreatePost(PostService *PostService) http.HandlerFunc {
+func CreatePost(PostService *services.PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -69,7 +56,7 @@ func CreatePost(PostService *PostService) http.HandlerFunc {
 }
 
 // GetAllPosts handles the retrieval of all posts
-func GetAllPosts(PostService *PostService) http.HandlerFunc {
+func GetAllPosts(PostService *services.PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET requests
 		if r.Method != http.MethodGet {
@@ -89,7 +76,7 @@ func GetAllPosts(PostService *PostService) http.HandlerFunc {
 }
 
 // GetPostByID handles the retrieval of a post by its ID with all comments
-func GetPostByID(PostService *PostService) http.HandlerFunc {
+func GetPostByID(PostService *services.PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET requests
 		if r.Method != http.MethodGet {
@@ -113,7 +100,7 @@ func GetPostByID(PostService *PostService) http.HandlerFunc {
 }
 
 // GetPostsByCategory handles the retrieval of posts by category
-func GetPostsByCategory(PostService *PostService) http.HandlerFunc {
+func GetPostsByCategory(PostService *services.PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		// Only allow GET requests

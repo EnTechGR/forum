@@ -6,21 +6,19 @@ import (
 
 	"forum/config"
 	"forum/models"
-	"forum/repository"
+	"forum/services"
 	"forum/utils"
 )
 
 // Authentication middleware checks if the user is authenticated
 type AuthMiddleware struct {
-	SessionRepo *repository.SessionRepository
-	UserRepo    *repository.UserRepository
+	AuthService *services.AuthService
 }
 
 // NewAuthMiddleware creates a new AuthMiddleware
-func NewAuthMiddleware(sessionRepo *repository.SessionRepository, userRepo *repository.UserRepository) *AuthMiddleware {
+func NewAuthMiddleware(authService *services.AuthService) *AuthMiddleware {
 	return &AuthMiddleware{
-		SessionRepo: sessionRepo,
-		UserRepo:    userRepo,
+		AuthService: authService,
 	}
 }
 
@@ -36,7 +34,7 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 
 		// Validate the session
-		session, err := m.SessionRepo.GetBySessionID(cookie.Value)
+		session, err := m.AuthService.SessionRepo.GetBySessionID(cookie.Value)
 		if err != nil {
 			// Session invalid or expired - just continue without authentication
 			next.ServeHTTP(w, r)
@@ -44,7 +42,7 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 
 		// Get the user
-		user, err := m.UserRepo.GetByID(session.UserID)
+		user, err := m.AuthService.UserRepo.GetByID(session.UserID)
 		if err != nil {
 			next.ServeHTTP(w, r)
 			return

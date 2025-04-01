@@ -5,24 +5,13 @@ import (
 	"forum/config"
 	"forum/middleware"
 	"forum/models"
-	"forum/repository"
+	"forum/services"
 	"forum/utils"
 	"net/http"
 )
 
-type CommentService struct {
-	CommentRepo *repository.CommentRepository
-}
-
-// NewCommentService creates a new CommentService
-func NewCommentService(commentRepo *repository.CommentRepository) *CommentService {
-	return &CommentService{
-		CommentRepo: commentRepo,
-	}
-}
-
 // CreateComment handles the creation of a new comment
-func CreateComment(CommentService *CommentService) http.HandlerFunc {
+func CreateComment(CommentService *services.CommentService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {

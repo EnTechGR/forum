@@ -6,26 +6,27 @@ import (
 
 	"forum/handlers"
 	"forum/middleware"
-	"forum/repository"
+	"forum/repositories"
+	"forum/services"
 )
 
 // SetupRoutes configures all routes for the application
 func SetupRoutes(db *sql.DB) http.Handler {
 	// Create repositories
-	userRepo := repository.NewUserRepository(db)
-	sessionRepo := repository.NewSessionRepository(db)
-	categoryRepo := repository.NewCategoryRepository(db)
-	postRepo := repository.NewPostRepository(db)
-	commentRepo := repository.NewCommentRepository(db)
+	userRepo := repositories.NewUserRepository(db)
+	sessionRepo := repositories.NewSessionRepository(db)
+	categoryRepo := repositories.NewCategoryRepository(db)
+	postRepo := repositories.NewPostRepository(db)
+	commentRepo := repositories.NewCommentRepository(db)
 
 	// Create services
-	authService := handlers.NewAuthService(userRepo, sessionRepo)
-	postService := handlers.NewPostService(postRepo, categoryRepo)
-	categoryService := handlers.NewCategoryService(categoryRepo)
-	commentService := handlers.NewCommentService(commentRepo)
+	authService := services.NewAuthService(userRepo, sessionRepo)
+	postService := services.NewPostService(postRepo, categoryRepo)
+	categoryService := services.NewCategoryService(categoryRepo)
+	commentService := services.NewCommentService(commentRepo)
 
 	// Create middleware
-	authMiddleware := middleware.NewAuthMiddleware(sessionRepo, userRepo)
+	authMiddleware := middleware.NewAuthMiddleware(authService)
 
 	// Create router (using standard net/http for simplicity)
 	mux := http.NewServeMux()
