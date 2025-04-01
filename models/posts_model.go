@@ -7,7 +7,7 @@ import (
 // Post represents a forum post with full details
 type Post struct {
 	ID           string     `json:"id"`
-	UserID       string     `json:"user_id"`
+	UserID       string     `json:"-"`
 	Username     string     `json:"username"`
 	CategoryID   string     `json:"category_id"`
 	CategoryName string     `json:"category_name"`
@@ -24,4 +24,10 @@ type PostCreate struct {
 	UserID     string `json:"user_id"`
 	CategoryID string `json:"category_id" binding:"required"`
 	Content    string `json:"content" binding:"required"`
+}
+
+// PostInput represents the JSON structure for creating a new post
+type PostInput struct {
+	CategoryID string `json:"category_id"`
+	Content    string `json:"content"`
 }

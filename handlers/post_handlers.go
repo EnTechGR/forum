@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -14,169 +13,356 @@ import (
 
 // PostService handles post-related requests
 type PostService struct {
-	PostRepo *repository.PostRepository
+	PostRepo     *repository.PostRepository
+	CategoryRepo *repository.CategoryRepository
 }
 
 // NewPostService creates a new PostService
-func NewPostService(postRepo *repository.PostRepository) *PostService {
+func NewPostService(postRepo *repository.PostRepository, categoryRepo *repository.CategoryRepository) *PostService {
 	return &PostService{
-		PostRepo: postRepo,
+		PostRepo:     postRepo,
+		CategoryRepo: categoryRepo,
 	}
 }
 
-// GetAllPosts handles retrieving all posts with optional filtering
-func GetAllPosts(postService *PostService) http.HandlerFunc {
+// GetAllPosts handles GET requests to /api/posts endpoint
+func GetAllPosts(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow GET requests
+		// This handler is for the exact path /api/posts
+		if r.URL.Path != "/api/posts" {
+			utils.RespondWithError(w, http.StatusNotFound, "Not found")
+			return
+		}
+
+		// Only allow GET method
 		if r.Method != http.MethodGet {
 			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
-		// Extract filter parameters from query string
-		filter := make(map[string]interface{})
+		// Get all posts
+		posts, err := ps.PostRepo.GetAll()
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
+			return
+		}
+		utils.RespondWithJSON(w, http.StatusOK, posts)
+	}
+}
 
-		// Category filter
-		categoryID := r.URL.Query().Get("category_id")
-		if categoryID != "" {
-			filter["category_id"] = categoryID
+// PostCRUD handles POST, PUT, DELETE requests for creating, updating, and deleting posts
+// This is a combined handler for all authenticated post operations
+func PostCRUD(ps *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Get current user from context
+		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
 		}
 
-		// Get posts
-		posts, err := postService.PostRepo.GetAll(filter)
+		// Handle request based on method
+		switch r.Method {
+		case http.MethodPost:
+			// Create new post
+			handleCreatePost(ps, w, r, user)
+		case http.MethodPut:
+			// Update existing post
+			handleUpdatePost(ps, w, r, user)
+		case http.MethodDelete:
+			// Delete existing post
+			handleDeletePost(ps, w, r, user)
+		default:
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		}
+	}
+}
+
+// handleCreatePost creates a new post
+func handleCreatePost(ps *PostService, w http.ResponseWriter, r *http.Request, user *models.User) {
+	// For create, the URL should be exactly "/api/posts/crud/"
+	if r.URL.Path != "/api/posts/crud/" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL for post creation")
+		return
+	}
+
+	// Parse request body
+	var postInput models.PostInput
+
+	err := json.NewDecoder(r.Body).Decode(&postInput)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
+		return
+	}
+
+	// Validate request
+	if postInput.CategoryID == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Category ID is required")
+		return
+	}
+
+	// Verify category exists
+	_, err = ps.CategoryRepo.GetByID(postInput.CategoryID)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid category ID: "+err.Error())
+		return
+	}
+
+	if postInput.Content == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
+		return
+	}
+
+	// Create post
+	postCreate := models.PostCreate{
+		UserID:     user.ID,
+		CategoryID: postInput.CategoryID,
+		Content:    postInput.Content,
+	}
+
+	post, err := ps.PostRepo.Create(postCreate)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create post: "+err.Error())
+		return
+	}
+
+	// Return response
+	utils.RespondWithJSON(w, http.StatusCreated, post)
+}
+
+// handleUpdatePost updates an existing post
+func handleUpdatePost(ps *PostService, w http.ResponseWriter, r *http.Request, user *models.User) {
+	// Extract post ID from the URL
+	path := r.URL.Path
+	if !strings.HasPrefix(path, "/api/posts/crud/") {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL format")
+		return
+	}
+
+	postID := strings.TrimPrefix(path, "/api/posts/crud/")
+	if postID == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
+		return
+	}
+
+	// Parse request body
+	var updateInput struct {
+		Content string `json:"content"`
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&updateInput)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
+		return
+	}
+
+	// Validate request
+	if updateInput.Content == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
+		return
+	}
+
+	// Update post
+	post, err := ps.PostRepo.Update(postID, user.ID, updateInput.Content)
+	if err != nil {
+		if err.Error() == "post not found or not owned by user" {
+			utils.RespondWithError(w, http.StatusForbidden, "Cannot update post: not found or not owned by you")
+			return
+		}
+		utils.RespondWithError(w, http.StatusInternalServerError, "Failed to update post: "+err.Error())
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, post)
+}
+
+// handleDeletePost deletes an existing post
+func handleDeletePost(ps *PostService, w http.ResponseWriter, r *http.Request, user *models.User) {
+	// Extract post ID from the URL
+	path := r.URL.Path
+	if !strings.HasPrefix(path, "/api/posts/crud/") {
+		utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL format")
+		return
+	}
+
+	postID := strings.TrimPrefix(path, "/api/posts/crud/")
+	if postID == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
+		return
+	}
+
+	// Delete post
+	err := ps.PostRepo.Delete(postID, user.ID)
+	if err != nil {
+		if err.Error() == "post not found or not owned by user" {
+			utils.RespondWithError(w, http.StatusForbidden, "Cannot delete post: not found or not owned by you")
+			return
+		}
+		utils.RespondWithError(w, http.StatusInternalServerError, "Failed to delete post: "+err.Error())
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+		"message": "Post deleted successfully",
+	})
+}
+
+// GetPostByID handles GET requests to /api/posts/get/{id} endpoint
+func GetPostByID(ps *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET method
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Extract post ID from the URL
+		path := r.URL.Path
+		if !strings.HasPrefix(path, "/api/posts/get/") {
+			utils.RespondWithError(w, http.StatusNotFound, "Invalid URL format")
+			return
+		}
+
+		postID := strings.TrimPrefix(path, "/api/posts/get/")
+
+		// Validate post ID format
+		if postID == "" || strings.Contains(postID, "/") {
+			utils.RespondWithError(w, http.StatusNotFound, "Invalid post ID")
+			return
+		}
+
+		// Get the post
+		post, err := ps.PostRepo.GetPostByID(postID)
+		if err != nil {
+			if err.Error() == "post not found" {
+				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
+				return
+			}
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
+			return
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, post)
+	}
+}
+
+// CategoryPosts handles requests to /api/categories/{id}/posts endpoint
+func CategoryPosts(ps *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET method
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Extract category ID from the URL
+		path := strings.TrimPrefix(r.URL.Path, "/api/categories/")
+		parts := strings.Split(path, "/")
+
+		if len(parts) != 2 || parts[1] != "posts" {
+			utils.RespondWithError(w, http.StatusNotFound, "Invalid category posts endpoint")
+			return
+		}
+
+		categoryID := parts[0]
+
+		// Validate category ID exists
+		category, err := ps.CategoryRepo.GetByID(categoryID)
+		if err != nil {
+			if err.Error() == "category not found" {
+				utils.RespondWithError(w, http.StatusNotFound, "Category not found")
+				return
+			}
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve category: "+err.Error())
+			return
+		}
+
+		// Get posts for this category
+		posts, err := ps.CategoryRepo.GetPostsByCategory(categoryID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
 			return
 		}
 
-		// Return response
-		w.Header().Set("Content-Type", "application/json")
-		response := models.APIResponse{
-			Success: true,
-			Data:    posts,
+		// Build response with category information
+		response := map[string]interface{}{
+			"category": category,
+			"posts":    posts,
 		}
-		json.NewEncoder(w).Encode(response)
+
+		utils.RespondWithJSON(w, http.StatusOK, response)
 	}
 }
 
-// CreatePost handles creating a new post with improved error handling
-func CreatePost(postService *PostService) http.HandlerFunc {
+// UserPosts handles requests to /api/users/{id}/posts endpoint
+func UserPosts(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow POST requests
-		if r.Method != http.MethodPost {
-			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-
-		// Get the authenticated user (already checked by RequireAuth middleware)
-		user := middleware.GetCurrentUser(r)
-		if user == nil {
-			// This shouldn't happen due to RequireAuth, but check as a safety measure
-			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
-			return
-		}
-
-		fmt.Printf("Creating post for user: %s (%s)\n", user.Username, user.ID)
-
-		// Parse request body
-		var postInput struct {
-			CategoryID string `json:"category_id"`
-			Content    string `json:"content"`
-		}
-
-		err := json.NewDecoder(r.Body).Decode(&postInput)
-		if err != nil {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
-			return
-		}
-
-		// Log the received input
-		fmt.Printf("Post input - Category ID: %s, Content length: %d\n",
-			postInput.CategoryID, len(postInput.Content))
-
-		// Validate request
-		if postInput.CategoryID == "" {
-			utils.RespondWithError(w, http.StatusBadRequest, "Category ID is required")
-			return
-		}
-
-		if postInput.Content == "" {
-			utils.RespondWithError(w, http.StatusBadRequest, "Content is required")
-			return
-		}
-
-		// Check if category exists
-		var categoryExists bool
-		err = postService.PostRepo.DB.QueryRow("SELECT COUNT(*) > 0 FROM categories WHERE category_id = ?",
-			postInput.CategoryID).Scan(&categoryExists)
-		if err != nil {
-			fmt.Printf("Error checking category existence: %v\n", err)
-			utils.RespondWithError(w, http.StatusInternalServerError, "Error validating category")
-			return
-		}
-
-		if !categoryExists {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid category ID: Category does not exist")
-			return
-		}
-
-		// Create post
-		postCreate := models.PostCreate{
-			UserID:     user.ID,
-			CategoryID: postInput.CategoryID,
-			Content:    postInput.Content,
-		}
-
-		post, err := postService.PostRepo.Create(postCreate)
-		if err != nil {
-			fmt.Printf("Error creating post: %v\n", err)
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to create post: "+err.Error())
-			return
-		}
-
-		// Return response
-		utils.RespondWithJSON(w, http.StatusCreated, post)
-	}
-}
-
-// GetPostByID handles retrieving a specific post by its ID
-func GetPostByID(postService *PostService) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow GET requests
+		// Only allow GET method
 		if r.Method != http.MethodGet {
 			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
-		// Extract the base path prefix
-		basePath := "/api/posts/"
-		if !strings.HasPrefix(r.URL.Path, basePath) {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid URL format")
+		// Check if the path follows the expected pattern
+		if !strings.HasPrefix(r.URL.Path, "/api/users/") || !strings.HasSuffix(r.URL.Path, "/posts") {
+			utils.RespondWithError(w, http.StatusNotFound, "Not found")
 			return
 		}
 
-		// Get the ID by removing the base path
-		postID := strings.TrimPrefix(r.URL.Path, basePath)
+		// Extract user ID from the URL
+		userID := strings.TrimPrefix(r.URL.Path, "/api/users/")
+		userID = strings.TrimSuffix(userID, "/posts")
 
-		if postID == "" || strings.Contains(postID, "/") {
-			utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
-			return
-		}
-
-		// Get the post by ID
-		post, err := postService.PostRepo.GetPostByID(postID)
-		if err != nil {
-			// Check if post was not found
-			if strings.Contains(err.Error(), "post not found") {
-				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
+		// Handle special case for "me" endpoint (current user's posts)
+		if userID == "me" {
+			user := middleware.GetCurrentUser(r)
+			if user == nil {
+				utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
 				return
 			}
-			// For other errors
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
+			userID = user.ID
+		}
+
+		// Get posts for this user
+		posts, err := ps.PostRepo.GetPostsByUser(userID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
 			return
 		}
 
-		// Return the post data
-		utils.RespondWithJSON(w, http.StatusOK, post)
+		utils.RespondWithJSON(w, http.StatusOK, posts)
+	}
+}
+
+// LikedPosts handles requests to /api/users/me/liked endpoint
+func LikedPosts(ps *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET method
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Check if the path is correct
+		if r.URL.Path != "/api/users/me/liked" {
+			utils.RespondWithError(w, http.StatusNotFound, "Not found")
+			return
+		}
+
+		// Check if user is authenticated
+		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
+
+		// Get liked posts for this user
+		posts, err := ps.PostRepo.GetLikedPostsByUser(user.ID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve liked posts: "+err.Error())
+			return
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, posts)
 	}
 }
