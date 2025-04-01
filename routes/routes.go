@@ -30,9 +30,6 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Create router (using standard net/http for simplicity)
 	mux := http.NewServeMux()
 
-	// Define web routes
-	mux.HandleFunc("/", handlers.HomeHandler)
-
 	// Define auth routes - public
 	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
 	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))

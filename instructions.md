@@ -11,14 +11,13 @@ curl -X POST http://localhost:8080/api/auth/login \
   -d '{"email":"test@example.com","password":"Password123!"}' \
   -c cookies.txt
 
-## Visit HomePage:
-curl -X GET http://localhost:8080/ \
-  -b cookies.txt
-
 ## Logout
 curl -X POST http://localhost:8080/api/auth/logout \
   -b cookies.txt
 
+## Get All Categories
+curl -X GET http://localhost:8080/api/categories \
+  -b cookies.txt
 
 ## Create a new post
 curl -X POST http://localhost:8080/api/posts/create \
@@ -31,9 +30,15 @@ curl -X GET http://localhost:8080/api/posts \
   -b cookies.txt
 
 ## Get Post by ID
-curl -X GET http://localhost:8080/api/posts/[post_id] \ 
+curl -X GET http://localhost:8080/api/posts/{post_id} \ 
   -b cookies.txt
 
 ## Get Post by Category
-curl -X GET http://localhost:8080/api/posts/category/[category_id] \
+curl -X GET http://localhost:8080/api/posts-category/{category_id} \
+  -b cookies.txt
+
+## Create a Comment on a Post
+curl -X POST http://localhost:8080/api/posts/{post_id}/comment \
+  -H "Content-Type: application/json" \
+  -d '{"content":"This is my comment"}' \
   -b cookies.txt
