@@ -107,7 +107,7 @@ func (r *PostRepository) GetPostByID(postID string) (*models.PostResponse, error
 	query := `
     	SELECT p.post_id, u.username, c.category_name, p.content, p.created_at, p.updated_at 
     	FROM posts p
-    	JOIN users u ON p.user_id = u.user_id
+    	JOIN user u ON p.user_id = u.user_id
     	JOIN categories c ON p.category_id = c.category_id
     	WHERE c.category_id = ?
     	ORDER BY p.created_at DESC

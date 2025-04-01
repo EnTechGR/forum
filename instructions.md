@@ -19,13 +19,12 @@ curl -X GET http://localhost:8080/ \
   -b cookies.txt
 
 ## Logout
-
 curl -X POST http://localhost:8080/api/auth/logout \
-  -b cookies.
-  
+  -b cookies.txt
+
 
 ## Create a new post
-curl -X POST http://localhost:8080/api/posts \
+curl -X POST http://localhost:8080/api/posts/create \
   -H "Content-Type: application/json" \
   -d '{"category_name":"Golang","content":"My first ever post"}' \
   -b cookies.txt

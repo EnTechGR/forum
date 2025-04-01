@@ -1,8 +1,6 @@
 package config
 
-import ()
-
 const (
-	MIN_PASSWORD_LEN = 1
+	MIN_PASSWORD_LEN = 8
 	MAX_PASSWORD_LEN = 19
 )
