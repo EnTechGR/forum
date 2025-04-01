@@ -57,7 +57,8 @@ func CreatePost(PostService *PostService) http.HandlerFunc {
 			return
 		}
 
-		post, err := PostService.PostRepo.Create(user.ID, categoryID, req.Content)
+		// Create the post and return postResponse
+		post, err := PostService.PostRepo.Create(user.ID, user.Username, categoryID, req.Content)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return

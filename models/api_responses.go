@@ -23,4 +23,7 @@ type PostResponse struct {
 	Content      string     `json:"content"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	Likes        int        `json:"likes"`
+	Dislikes     int        `json:"dislikes"`
+	Comments     int        `json:"comments"`
 }
