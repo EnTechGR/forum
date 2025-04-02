@@ -15,8 +15,8 @@ type UserLogin struct {
 
 // CreatePostRequest is used for creating new posts
 type CreatePostRequest struct {
-	CategoryName string `json:"category_name" binding:"required"`
-	Content      string `json:"content" binding:"required"`
+	CategoryNames []string `json:"category_names" binding:"required"` // Change from single to array
+	Content       string   `json:"content" binding:"required"`
 }
 
 // CreateCommentRequest is used for creating new comments

@@ -20,13 +20,20 @@ curl -X GET http://localhost:8080/api/categories \
   -b cookies.txt
 
 ## Create a new post
+curl -X POST http://localhost:8080/api/posts \
+  -H "Content-Type: application/json" \
+  -d '{"category_names":["Golang"],"content":"My first ever post"}' \
+  -b cookies.txt
+
+#### Or if you want to associate a post to more than one category:
+
 curl -X POST http://localhost:8080/api/posts/create \
   -H "Content-Type: application/json" \
-  -d '{"category_name":"Golang","content":"My first ever post"}' \
+  -d '{"category_names": ["Golang", "Programming"], "content": "This is my post about Go programming"}' \
   -b cookies.txt
 
 ## Get All Posts
-curl -X GET http://localhost:8080/api/posts \
+curl -X GET http://localhost:8080/api/posts/all \
   -b cookies.txt
 
 ## Get Post by ID
@@ -34,7 +41,7 @@ curl -X GET http://localhost:8080/api/posts/{post_id} \
   -b cookies.txt
 
 ## Get Post by Category
-curl -X GET http://localhost:8080/api/posts-category/{category_id} \
+curl -X GET http://localhost:8080/api/categories/{category_id}/posts \
   -b cookies.txt
 
 ## Create a Comment on a Post

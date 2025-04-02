@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"forum/config"
 	"forum/middleware"
 	"forum/models"
@@ -36,22 +37,27 @@ func CreatePost(PostService *services.PostService) http.HandlerFunc {
 
 		// Get user
 		user := middleware.GetCurrentUser(r)
-		// Get category ID
-		categoryID, err := PostService.CategoryRepo.GetCategoryID(req.CategoryName)
-		if err != nil {
-			utils.RespondWithError(w, http.StatusBadRequest, err.Error())
-			return
+
+		// Get category IDs for all category names
+		var categoryIDs []string
+		for _, categoryName := range req.CategoryNames {
+			categoryID, err := PostService.CategoryRepo.GetCategoryID(categoryName)
+			if err != nil {
+				utils.RespondWithError(w, http.StatusBadRequest, fmt.Sprintf("Invalid category: %s", categoryName))
+				return
+			}
+			categoryIDs = append(categoryIDs, categoryID)
 		}
 
-		// Create the post and return postResponse
-		post, err := PostService.PostRepo.Create(user.ID, user.Username, categoryID, req.Content)
+		// Create the post with multiple categories
+		postResponse, err := PostService.PostRepo.Create(user.ID, user.Username, categoryIDs, req.Content)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
 		// Respond with the created post
-		utils.RespondWithSuccess(w, http.StatusCreated, post)
+		utils.RespondWithSuccess(w, http.StatusCreated, postResponse)
 	}
 }
 
