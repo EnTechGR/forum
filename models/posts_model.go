@@ -31,3 +31,11 @@ type PostInput struct {
 	CategoryID string `json:"category_id"`
 	Content    string `json:"content"`
 }
+
+// PostUpdate contains data needed to update an existing post
+type PostUpdate struct {
+	ID         string `json:"id"`
+	CategoryID string `json:"category_id" binding:"required"`
+	Content    string `json:"content" binding:"required"`
+}
+

@@ -36,10 +36,10 @@ curl -X GET http://localhost:8080/api/posts/get/61dac2c7-cd83-4c3e-ac58-e4d5198c
 ---------------------------------------------------------------------------------------------------------------
 ### Create a New Post:
 ```
-curl -X POST http://localhost:8080/api/posts/crud/ \
-  -H "Content-Type: application/json" \
-  -d '{"category_id":"433a3cf5-67ec-4c3f-88ca-eec443cedb5c","content":"This is my post content v2"}' \
-  -b cookies.txt | jq
+  curl -X POST http://localhost:8080/api/posts/create/ \
+    -H "Content-Type: application/json" \
+    -d '{"category_id":"930578f3-f6f9-4f1d-8518-1863448e02d7","content":"This is my post content v2"}' \
+    -b cookies.txt | jq
 ```
 
 ### Update a Post:
@@ -60,7 +60,7 @@ curl -X DELETE http://localhost:8080/api/posts/crud/{post_id} \
 
 ### Get Posts from a Category:
 ```
-curl -X GET http://localhost:8080/api/categories/{category_id}/posts | jq
+curl -X GET http://localhost:8080/api/categories/930578f3-f6f9-4f1d-8518-1863448e02d7/posts | jq
 ```
 
 

@@ -33,19 +33,25 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Auth routes
 	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
 	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))
-	mux.Handle("/api/auth/logout", authMiddleware.RequireAuth(handlers.LogoutUser(authService)))
+	mux.Handle("/api/auth/logout", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService))))
 
-	// Public post routes (no auth required)
+	// Posts routes
 	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
-	mux.HandleFunc("/api/posts/get/", handlers.GetPostByID(postService))
+	mux.HandleFunc("/api/posts/", handlers.GetPostByID(postService))
+
+	// Post creation (separate endpoint)
+	mux.Handle("/api/posts/create", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostCreate(postService))))
+
+	// Post update and delete (separate endpoints)
+	mux.Handle("/api/posts/update/", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostUpdate(postService))))
+	mux.Handle("/api/posts/delete/", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostDelete(postService))))
+
+	// Categories routes
 	mux.HandleFunc("/api/categories/", handlers.CategoryPosts(postService))
 
-	// Protected post routes (auth required) - using the combined CRUD handler
-	mux.Handle("/api/posts/crud/", authMiddleware.RequireAuth(handlers.PostCRUD(postService)))
-
-	// User posts routes
-	mux.Handle("/api/users/me/posts", authMiddleware.RequireAuth(handlers.UserPosts(postService)))
-	mux.Handle("/api/users/me/liked", authMiddleware.RequireAuth(handlers.LikedPosts(postService)))
+	// User posts routes (protected)
+	mux.Handle("/api/users/me/posts", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UserPosts(postService))))
+	mux.Handle("/api/users/me/liked", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LikedPosts(postService))))
 
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)
