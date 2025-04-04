@@ -49,7 +49,6 @@ func createTables(db *sql.DB) error {
 		// Categories table
 		`CREATE TABLE IF NOT EXISTS categories (
     		category_id TEXT PRIMARY KEY,
-    		category_number INTEGER NOT NULL UNIQUE,
     		category_name TEXT NOT NULL UNIQUE
 		);`,
 
