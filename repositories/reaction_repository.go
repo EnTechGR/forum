@@ -14,9 +14,6 @@ func NewReactionRepository(db *sql.DB) *ReactionRepository {
 	return &ReactionRepository{DB: db}
 }
 
-// repositories/reaction_repository.go
-// Add this method to your ReactionRepository struct
-
 // ToggleReaction implements the logic to add/remove/change a reaction
 func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, reactionType int) error {
 	// Start a transaction

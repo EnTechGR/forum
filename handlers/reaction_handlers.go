@@ -25,14 +25,14 @@ func HandlePostReaction(ReactionService *services.ReactionService) http.HandlerF
 
 		// Validate post ID
 		if postID == "" {
-			utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
+			utils.RespondWithError(w, http.StatusBadRequest, config.ErrPostIDRequired.Error())
 			return
 		}
 
 		// Validate and convert reaction type
 		reactionType, err := strconv.Atoi(reactionTypeStr)
 		if err != nil || (reactionType != 1 && reactionType != 2) {
-			utils.RespondWithError(w, http.StatusBadRequest, "Reaction type must be 1 (like) or 2 (dislike)")
+			utils.RespondWithError(w, http.StatusBadRequest, config.ErrInvalidReactionType.Error())
 			return
 		}
 
@@ -66,14 +66,14 @@ func HandleCommentReaction(ReactionService *services.ReactionService) http.Handl
 
 		// Validate comment ID
 		if commentID == "" {
-			utils.RespondWithError(w, http.StatusBadRequest, "Comment ID is required")
+			utils.RespondWithError(w, http.StatusBadRequest, config.ErrCommentIDRequired.Error())
 			return
 		}
 
 		// Validate and convert reaction type
 		reactionType, err := strconv.Atoi(reactionTypeStr)
 		if err != nil || (reactionType != 1 && reactionType != 2) {
-			utils.RespondWithError(w, http.StatusBadRequest, "Reaction type must be 1 (like) or 2 (dislike)")
+			utils.RespondWithError(w, http.StatusBadRequest, config.ErrInvalidReactionType.Error())
 			return
 		}
 

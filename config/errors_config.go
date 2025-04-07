@@ -42,4 +42,9 @@ var (
 
 	// category errors
 	ErrCategoryNotFound = errors.New("category not found")
+
+	// reaction errors
+	ErrPostIDRequired      = errors.New("Post ID is required")
+	ErrInvalidReactionType = errors.New("Invalid reaction type")
+	ErrCommentIDRequired   = errors.New("Comment ID is required")
 )

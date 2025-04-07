@@ -233,7 +233,7 @@ func (r *PostRepository) GetPostWithComments(postID string) (*models.SinglePostR
             p.created_at, 
             p.updated_at,
             (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes,
+            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
         FROM posts p
         JOIN user u ON p.user_id = u.user_id
         WHERE p.post_id = ?
