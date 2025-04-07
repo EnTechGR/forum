@@ -49,3 +49,33 @@ curl -X POST http://localhost:8080/api/posts/{post_id}/comment \
   -H "Content-Type: application/json" \
   -d '{"content":"This is my comment"}' \
   -b cookies.txt
+
+## Add a Like to a Post
+```
+curl -X POST http://localhost:8080/api/posts/{post_id}/reactions/1 \
+  -b cookies.txt
+```
+
+## Add a Dislike to a Post
+```
+curl -X POST http://localhost:8080/api/posts/{post_id}/reactions/2 \
+  -b cookies.txt
+```
+
+## Add a Like to a Comment
+```
+curl -X POST http://localhost:8080/api/comments/{comment_id}/reactions/1 \
+  -b cookies.txt
+```
+
+## Add a Dislike to a Comment
+```
+curl -X POST http://localhost:8080/api/comments/{comment_id}/reactions/2 \
+  -b cookies.txt
+```
+
+### Reaction Behavior
+The reactions endpoints implement toggle logic:
+- If you call the same reaction endpoint again, it removes the reaction
+- If you call a different reaction type on the same post/comment, it switches from the old reaction to the new one
+- If you have no existing reaction, it adds the new reaction

@@ -234,7 +234,6 @@ func (r *PostRepository) GetPostWithComments(postID string) (*models.SinglePostR
             p.updated_at,
             (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
             (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes,
-            (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
         FROM posts p
         JOIN user u ON p.user_id = u.user_id
         WHERE p.post_id = ?
@@ -251,7 +250,6 @@ func (r *PostRepository) GetPostWithComments(postID string) (*models.SinglePostR
 		&updatedAt,
 		&singlePost.Likes,
 		&singlePost.Dislikes,
-		&singlePost.CommentCount,
 	)
 
 	if err != nil {

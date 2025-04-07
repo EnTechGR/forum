@@ -30,14 +30,13 @@ type PostResponse struct {
 
 // SinglePostResponse represents a complete post view with all comments
 type SinglePostResponse struct {
-	ID           string     `json:"post_id"`
-	Username     string     `json:"username"`
-	Categories   []Category `json:"categories"`
-	Content      string     `json:"post_content"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
-	Likes        int        `json:"likes"`
-	Dislikes     int        `json:"dislikes"`
-	CommentCount int        `json:"comment_count"`
-	Comments     []Comment  `json:"comments"`
+	ID         string     `json:"post_id"`
+	Username   string     `json:"username"`
+	Categories []Category `json:"categories"`
+	Content    string     `json:"post_content"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  *time.Time `json:"updated_at,omitempty"`
+	Likes      int        `json:"likes"`
+	Dislikes   int        `json:"dislikes"`
+	Comments   []Comment  `json:"comments"`
 }

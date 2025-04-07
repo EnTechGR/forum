@@ -18,12 +18,14 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	categoryRepo := repositories.NewCategoryRepository(db)
 	postRepo := repositories.NewPostRepository(db)
 	commentRepo := repositories.NewCommentRepository(db)
+	reactionRepo := repositories.NewReactionRepository(db)
 
 	// Create services
 	authService := services.NewAuthService(userRepo, sessionRepo)
 	postService := services.NewPostService(postRepo, categoryRepo)
 	categoryService := services.NewCategoryService(categoryRepo)
 	commentService := services.NewCommentService(commentRepo)
+	reactionService := services.NewReactionService(reactionRepo)
 
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(authService)
@@ -40,18 +42,30 @@ func SetupRoutes(db *sql.DB) http.Handler {
 
 	// Define post routes - public
 	mux.HandleFunc("/api/posts/all", handlers.GetAllPosts(postService))
-	mux.HandleFunc("/api/posts/{id}", handlers.GetPostByID(postService))
-	mux.HandleFunc("/api/categories/{categoryID}/posts", handlers.GetPostsByCategory(postService))
+	mux.HandleFunc("/api/posts/{post_id}", handlers.GetPostByID(postService))
+	mux.HandleFunc("/api/categories/{category_id}/posts", handlers.GetPostsByCategory(postService))
 
 	// Protected routes - require authentication
+
+	// Logout user
 	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService)))
 	mux.Handle("/api/auth/logout", logoutHandler)
 
+	// Create new post
 	createPostHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreatePost(postService)))
 	mux.Handle("/api/posts", createPostHandler)
 
+	// Create new comment
 	createCommentHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreateComment(commentService)))
-	mux.Handle("/api/posts/{id}/comment", createCommentHandler)
+	mux.Handle("/api/posts/{post_id}/comment", createCommentHandler)
+
+	// React to post
+	postReactionHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.HandlePostReaction(reactionService)))
+	mux.Handle("/api/posts/{post_id}/reactions/{reaction_type}", postReactionHandler)
+
+	// React to comment
+	commentReactionHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.HandleCommentReaction(reactionService)))
+	mux.Handle("/api/comments/{comment_id}/reactions/{reaction_type}", commentReactionHandler)
 
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)

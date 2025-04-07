@@ -10,7 +10,7 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// // UserAuth contains user authentication information
+// UserAuth contains user authentication information
 type UserAuth struct {
 	UserID       string `json:"-"`
 	PasswordHash string `json:"-"`

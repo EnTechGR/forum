@@ -91,7 +91,7 @@ func GetPostByID(PostService *services.PostService) http.HandlerFunc {
 		}
 
 		// Get post ID from path parameter
-		postID := r.PathValue("id")
+		postID := r.PathValue("post_id")
 
 		// Get the single post with comments
 		singlePost, err := PostService.PostRepo.GetPostWithComments(postID)
@@ -116,7 +116,7 @@ func GetPostsByCategory(PostService *services.PostService) http.HandlerFunc {
 		}
 
 		// Get category ID from path
-		categoryID := r.PathValue("categoryID")
+		categoryID := r.PathValue("category_id")
 
 		// Get posts for this category
 		posts, err := PostService.PostRepo.GetPostsByCategory(categoryID)

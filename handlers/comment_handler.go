@@ -20,7 +20,7 @@ func CreateComment(CommentService *services.CommentService) http.HandlerFunc {
 		}
 
 		// Get post ID from path
-		postID := r.PathValue("id")
+		postID := r.PathValue("post_id")
 
 		// Parse the request body
 		req := models.CreateCommentRequest{}
