@@ -36,7 +36,6 @@ Manages user login sessions.
 #### `categories`
 Defines forum categories for organizing posts.
 - `category_id` (TEXT): Primary key, UUID format
-- `category_number` (INTEGER): Unique sequential number for ordering
 - `category_name` (TEXT): Unique category name
 
 #### `posts`
