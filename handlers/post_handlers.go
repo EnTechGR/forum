@@ -273,8 +273,6 @@ func PostUpdate(postService *PostService) http.HandlerFunc {
 
 		postID := path // Now path contains just the post ID
 
-		// Rest of your code remains the same...
-
 		// Check if post exists and belongs to the user
 		existingPost, err := postService.PostRepo.GetPostByID(postID)
 		if err != nil {

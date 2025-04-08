@@ -36,14 +36,15 @@ Many endpoints require authentication. To authenticate, include the session cook
 
 ### Posts Routes
 
-| Method | Endpoint            | Description                                | Auth Required |
-|--------|---------------------|--------------------------------------------|---------------|
-| GET    | /api/posts          | Get all posts                              | No            |  !!! check !!!
-| GET    | /api/posts/:id      | Get a specific post                        | No            |  !!! check !!!
-| POST   | /api/posts/create   | Create a new post                          | Yes           |  !!! check !!! 
-| PUT    | /api/posts/:id      | Update a post                              | Yes           |
-| DELETE | /api/posts/:id      | Delete a post                              | Yes           |
-| GET    | /api/users/:id/posts| Get all posts created by a specific user   | Yes           |
+| Method | Endpoint                | Description                                | Auth Required |
+|--------|-------------------------|--------------------------------------------|---------------|
+| GET    | /api/posts              | Get all posts (with filtering options)     | No            |
+| GET    | /api/posts/:id          | Get a specific post                        | No            |
+| POST   | /api/posts/create       | Create a new post                          | Yes           |
+| PUT    | /api/posts/update/:id   | Update a post                              | Yes           |
+| DELETE | /api/posts/delete/:id   | Delete a post                              | Yes           |
+| GET    | /api/users/me/posts     | Get all posts created by current user      | Yes           |
+| GET    | /api/users/me/liked     | Get all posts liked by current user        | Yes           |
 
 ### Comments Routes
 
@@ -76,11 +77,6 @@ Many endpoints require authentication. To authenticate, include the session cook
 | DELETE | /api/posts/:id/reactions    | Remove reaction from post     | Yes           |
 | DELETE | /api/comments/:id/reactions | Remove reaction from comment  | Yes           |
 
-### User Routes
-
-| Method | Endpoint      | Description            vv| Auth Required |
-|--------|---------------|--------------------------|---------------|
-| GET    | /api/users/me | Get current user profile | Yes           |
 
 ### Additional Endpoints
 
@@ -115,4 +111,3 @@ func RespondWithJSON(w http.ResponseWriter, status int, data interface{}) {
 }
 ```
 
-These functions ensure consistent response formatting across all API endpoints.

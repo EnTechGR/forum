@@ -9,7 +9,7 @@ type Post struct {
 	ID           string     `json:"id"`
 	UserID       string     `json:"-"`
 	Username     string     `json:"username"`
-	CategoryID   string     `json:"category_id"`
+	CategoryID   string     `json:"-"`
 	CategoryName string     `json:"category_name"`
 	Content      string     `json:"content"`
 	CreatedAt    time.Time  `json:"created_at"`
@@ -32,10 +32,4 @@ type PostInput struct {
 	Content    string `json:"content"`
 }
 
-// PostUpdate contains data needed to update an existing post
-type PostUpdate struct {
-	ID         string `json:"id"`
-	CategoryID string `json:"category_id" binding:"required"`
-	Content    string `json:"content" binding:"required"`
-}
 
