@@ -8,14 +8,13 @@ import (
 	"forum/config"
 	"forum/database"
 	"forum/routes"
-	"forum/utils"
 )
 
 const DB_PATH = "./database/forum.db"
 
 func main() {
 	// Load environment variables from .env file
-	err := utils.LoadEnv(".env")
+	err := config.LoadEnv(".env")
 	if err != nil {
 		log.Fatal(err)
 	}

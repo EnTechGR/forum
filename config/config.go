@@ -1,8 +1,11 @@
 package config
 
 import (
+	"bufio"
+	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -67,6 +70,40 @@ func LoadConfig() {
 	Config.Content.MaxContentLength = getEnvAsInt("MAX_CONTENT_LENGTH", 500)
 	Config.Content.MinContentLength = getEnvAsInt("MIN_CONTENT_LENGTH", 5)
 
+}
+
+// LoadEnv function manually loads .env file into environment variables
+func LoadEnv(filename string) error {
+	file, err := os.Open(filename)
+	if err != nil {
+		return fmt.Errorf("Error opening .env file: %v", err)
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := scanner.Text()
+		// Ignore empty lines and lines starting with #
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		// Split the line into key=value
+		parts := strings.SplitN(line, "=", 2)
+		if len(parts) == 2 {
+			key, value := parts[0], parts[1]
+			// Set the environment variable
+			err := os.Setenv(key, value)
+			if err != nil {
+				return fmt.Errorf("Error setting environment variable: %v", err)
+			}
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("Error reading .env file: %v", err)
+	}
+
+	return nil
 }
 
 // Helper functions to get environment variables with fallbacks
