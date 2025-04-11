@@ -5,12 +5,10 @@ import (
 	"log"
 	"net/http"
 
-	"forum/config"
-	"forum/database"
-	"forum/routes"
+	"platform.zone01.gr/git/ychaniot/forum/api/database"
+	"platform.zone01.gr/git/ychaniot/forum/api/routes"
+	"platform.zone01.gr/git/ychaniot/forum/config"
 )
-
-const DB_PATH = "./database/forum.db"
 
 func main() {
 	// Load environment variables from .env file
@@ -33,7 +31,7 @@ func main() {
 	handler := routes.SetupRoutes(db)
 
 	// Start the server using configuration
-	serverAddr := fmt.Sprintf("%s:%s", config.Config.Server.Host, config.Config.Server.Port)
+	serverAddr := fmt.Sprintf("%s:%s", config.Config.ApiServerHost, config.Config.ApiServerPort)
 	fmt.Printf("Server is running on %s\n", serverAddr)
 	log.Fatal(http.ListenAndServe(serverAddr, handler))
 }

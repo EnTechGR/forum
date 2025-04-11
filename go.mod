@@ -1,4 +1,4 @@
-module forum
+module platform.zone01.gr/git/ychaniot/forum
 
 go 1.24.1
 

@@ -11,36 +11,23 @@ import (
 
 // AppConfig holds all application configuration
 type AppConfig struct {
-	Server   ServerConfig
-	Database DatabaseConfig
-	Auth     AuthConfig
-	Content  ContentConfig
-}
+	// Server configuration
+	ApiServerHost string
+	ApiServerPort string
 
-// ServerConfig holds server-related configuration
-type ServerConfig struct {
-	Host string
-	Port string
-}
+	// Database configuration
+	DBPath           string
+	DBMaxConnections int
 
-// DatabaseConfig holds database-related configuration
-type DatabaseConfig struct {
-	Path           string
-	MaxConnections int
-}
-
-// AuthConfig holds authentication-related configuration
-type AuthConfig struct {
+	// Authentication configuration
 	SessionDuration time.Duration
 	BCryptCost      int
 	MaxPasswordLen  int
 	MinPasswordLen  int
 	MaxUsernameLen  int
 	MinUsernameLen  int
-}
 
-// ContentConfig holds content-related configuration
-type ContentConfig struct {
+	// Content configuration
 	MaxContentLength int
 	MinContentLength int
 }
@@ -51,24 +38,24 @@ var Config AppConfig
 // LoadConfig initializes configuration with values from environment variables or defaults
 func LoadConfig() {
 	// Server configuration
-	Config.Server.Host = getEnv("SERVER_HOST", "localhost")
-	Config.Server.Port = getEnv("SERVER_PORT", "8080")
+	Config.ApiServerHost = getEnv("API_SERVER_HOST", "localhost")
+	Config.ApiServerPort = getEnv("API_SERVER_PORT", "8080")
 
 	// Database configuration
-	Config.Database.Path = getEnv("DB_PATH", "./database/forum.db")
-	Config.Database.MaxConnections = getEnvAsInt("DB_MAX_CONNECTIONS", 10)
+	Config.DBPath = getEnv("DB_PATH", "./database/forum.db")
+	Config.DBMaxConnections = getEnvAsInt("DB_MAX_CONNECTIONS", 10)
 
 	// Auth configuration
-	Config.Auth.SessionDuration = getEnvAsDuration("SESSION_DURATION", 24*time.Hour)
-	Config.Auth.BCryptCost = getEnvAsInt("BCRYPT_COST", 14)
-	Config.Auth.MaxUsernameLen = getEnvAsInt("MAX_USERNAME_LENGTH", 15)
-	Config.Auth.MinUsernameLen = getEnvAsInt("MIN_USERNAME_LENGTH", 3)
-	Config.Auth.MaxPasswordLen = getEnvAsInt("MAX_PASSWORD_LENGTH", 19)
-	Config.Auth.MinPasswordLen = getEnvAsInt("MIN_PASSWORD_LENGTH", 8)
+	Config.SessionDuration = getEnvAsDuration("SESSION_DURATION", 24*time.Hour)
+	Config.BCryptCost = getEnvAsInt("BCRYPT_COST", 14)
+	Config.MaxUsernameLen = getEnvAsInt("MAX_USERNAME_LENGTH", 15)
+	Config.MinUsernameLen = getEnvAsInt("MIN_USERNAME_LENGTH", 3)
+	Config.MaxPasswordLen = getEnvAsInt("MAX_PASSWORD_LENGTH", 19)
+	Config.MinPasswordLen = getEnvAsInt("MIN_PASSWORD_LENGTH", 8)
 
 	// Content configuration
-	Config.Content.MaxContentLength = getEnvAsInt("MAX_CONTENT_LENGTH", 500)
-	Config.Content.MinContentLength = getEnvAsInt("MIN_CONTENT_LENGTH", 5)
+	Config.MaxContentLength = getEnvAsInt("MAX_CONTENT_LENGTH", 500)
+	Config.MinContentLength = getEnvAsInt("MIN_CONTENT_LENGTH", 5)
 
 }
 
