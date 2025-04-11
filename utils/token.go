@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"forum/config"
 	"time"
 
 	"github.com/google/uuid"
@@ -19,5 +20,5 @@ func GenerateSessionToken() string {
 // CalculateSessionExpiry calculates the expiry time for a session
 // Default session lifetime is 24 hours
 func CalculateSessionExpiry() time.Time {
-	return time.Now().Add(24 * time.Hour)
+	return time.Now().Add(config.Config.Auth.SessionDuration)
 }

@@ -1,12 +1,14 @@
 package utils
 
 import (
+	"forum/config"
+
 	"golang.org/x/crypto/bcrypt"
 )
 
-// HashPassword creates a bcrypt hash of the password
+// HashPassword creates a bcrypt hash of the password using configuerd cost
 func HashPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), 14)
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), config.Config.Auth.BCryptCost)
 	return string(bytes), err
 }
 

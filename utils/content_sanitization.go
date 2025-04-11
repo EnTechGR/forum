@@ -3,13 +3,9 @@ package utils
 import (
 	"errors"
 	"fmt"
+	"forum/config"
 	"html"
 	"strings"
-)
-
-const (
-	MAX_CONTENT_LEN = 500
-	MIN_CONTENT_LEN = 5
 )
 
 func SanitizeContent(content string) (string, error) {
@@ -29,12 +25,15 @@ func SanitizeContent(content string) (string, error) {
 	}
 
 	// check if content exceeds max length
-	if len(content) > MAX_CONTENT_LEN {
-		return "", fmt.Errorf("content exceeds maximum length of %d characters", MAX_CONTENT_LEN)
+	maxLen := config.Config.Content.MaxContentLength
+	if len(content) > maxLen {
+		return "", fmt.Errorf("content exceeds maximum length of %d characters", maxLen)
 	}
+
 	// check if content is less than min length
-	if len(content) < MIN_CONTENT_LEN {
-		return "", fmt.Errorf("content must be at least %d characters long", MIN_CONTENT_LEN)
+	minLen := config.Config.Content.MinContentLength
+	if len(content) < minLen {
+		return "", fmt.Errorf("content must be at least %d characters long", minLen)
 	}
 
 	return content, nil

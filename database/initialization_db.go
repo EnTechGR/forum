@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"forum/config"
 	"os"
 	"path/filepath"
 
@@ -11,12 +12,12 @@ import (
 
 // InitDB initializes the database only if it does not exist
 func InitDB() (*sql.DB, error) {
-	dbDir := "./database"
+	dbPath := config.Config.Database.Path
+	dbDir := filepath.Dir(dbPath)
+
 	if err := os.MkdirAll(dbDir, 0755); err != nil {
 		return nil, fmt.Errorf("failed to create database directory: %v", err)
 	}
-
-	dbPath := filepath.Join(dbDir, "forum.db")
 
 	// Check if the database file exists
 	dbExists := true
@@ -37,7 +38,7 @@ func InitDB() (*sql.DB, error) {
 	}
 
 	// Set connection pool settings
-	db.SetMaxOpenConns(10)
+	db.SetMaxOpenConns(config.Config.Database.MaxConnections)
 
 	// If the database didn't exist before, create schema and populate data
 	if !dbExists {

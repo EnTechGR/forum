@@ -5,14 +5,11 @@ import (
 	"regexp"
 )
 
-const (
-	MIN_PASSWORD_LEN = 8
-	MAX_PASSWORD_LEN = 19
-)
-
 func ValidatePassword(password string) error {
-	// Password validation
-	if len(password) < MIN_PASSWORD_LEN || len(password) > MAX_PASSWORD_LEN {
+	// Password validation using configuration
+	minPasswordLen := config.Config.Auth.MinPasswordLen
+	maxPasswordLen := config.Config.Auth.MaxPasswordLen
+	if len(password) < minPasswordLen || len(password) > maxPasswordLen {
 		return config.ErrPasswordLen
 	}
 
