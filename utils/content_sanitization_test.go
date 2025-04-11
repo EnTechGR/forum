@@ -60,8 +60,6 @@ func TestSanitizeContent(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-
-			t.Logf("Testing content: %s", test.input)
 			// Call the function to test
 			result, err := SanitizeContent(test.input)
 
@@ -76,13 +74,6 @@ func TestSanitizeContent(t *testing.T) {
 			// If we expect success, check the result
 			if !test.expectError && result != test.expected {
 				t.Errorf("Expected '%s' but got '%s'", test.expected, result)
-			}
-
-			t.Logf("Sanitization result: %s", result)
-			if err != nil {
-				t.Logf("Sanitization error: %v", err)
-			} else {
-				t.Logf("Sanitization success")
 			}
 		})
 	}

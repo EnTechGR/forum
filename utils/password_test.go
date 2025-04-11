@@ -15,8 +15,6 @@ func TestPasswordHashAndVerify(t *testing.T) {
 
 	for _, password := range passwords {
 
-		t.Logf("Testing password: %s", password)
-
 		// Test hashing
 		hash, err := HashPassword(password)
 		if err != nil {
@@ -37,8 +35,5 @@ func TestPasswordHashAndVerify(t *testing.T) {
 		if CheckPasswordHash(password+"wrong", hash) {
 			t.Errorf("Password verification succeeded for incorrect password")
 		}
-
-		t.Logf("Password hashing and verification succeeded for: %s", password)
-
 	}
 }

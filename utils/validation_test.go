@@ -54,7 +54,6 @@ func TestValidateUsername(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			t.Logf("Testing username: %s", test.username)
 
 			err := ValidateUsername(test.username)
 
@@ -63,12 +62,6 @@ func TestValidateUsername(t *testing.T) {
 			}
 			if !test.expectError && err != nil {
 				t.Errorf("Expected no error but got: %v for username: %s", err, test.username)
-			}
-
-			if err != nil {
-				t.Logf("Validation error: %v", err)
-			} else {
-				t.Logf("Validation success")
 			}
 		})
 	}
@@ -115,8 +108,6 @@ func TestValidateEmail(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 
-			t.Logf("Testing email: %s", test.email)
-
 			err := ValidateEmail(test.email)
 
 			if test.expectError && err == nil {
@@ -124,12 +115,6 @@ func TestValidateEmail(t *testing.T) {
 			}
 			if !test.expectError && err != nil {
 				t.Errorf("Expected no error but got: %v for email: %s", err, test.email)
-			}
-
-			if err != nil {
-				t.Logf("Validation error: %v", err)
-			} else {
-				t.Logf("Validation success")
 			}
 		})
 	}
@@ -175,7 +160,6 @@ func TestValidatePassword(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			t.Logf("Testing password: %s", test.password)
 
 			err := ValidatePassword(test.password)
 
@@ -184,12 +168,6 @@ func TestValidatePassword(t *testing.T) {
 			}
 			if !test.expectError && err != nil {
 				t.Errorf("Expected no error but got: %v for password: %s", err, test.password)
-			}
-
-			if err != nil {
-				t.Logf("Validation error: %v", err)
-			} else {
-				t.Logf("Validation success")
 			}
 		})
 	}

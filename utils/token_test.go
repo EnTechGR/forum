@@ -19,8 +19,6 @@ func TestGenerateUUID(t *testing.T) {
 	for i := 0; i < 20; i++ {
 
 		uuid := GenerateUUID()
-
-		t.Logf("Generated UUID: %s", uuid)
 		// Check format
 		if len(uuid) != 36 {
 			t.Errorf("Generated UUID has incorrect length: %d, expected 36", len(uuid))
@@ -32,8 +30,6 @@ func TestGenerateUUID(t *testing.T) {
 		}
 
 		uuids[uuid] = true
-
-		t.Logf("UUID %s has the proper length and is unique", uuid)
 	}
 }
 
