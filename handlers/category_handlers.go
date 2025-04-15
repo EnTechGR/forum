@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"platform.zone01.gr/git/ychaniot/forum/config"
-	"platform.zone01.gr/git/ychaniot/forum/models"
 	"platform.zone01.gr/git/ychaniot/forum/repository"
 	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
@@ -36,13 +35,30 @@ func GetAllCategories(cs *CategoryService) http.HandlerFunc {
 			return
 		}
 
-		// Get all categories
-		categories, err := cs.CategoryRepo.GetAllCategories()
-		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve categories: "+err.Error())
-			return
+		// Check if we should include post counts
+		includeCount := r.URL.Query().Get("include_count") == "true"
+
+		var response interface{}
+
+		if includeCount {
+			// Get categories with post counts
+			categories, err := cs.CategoryRepo.GetAllCategoriesWithPostCount()
+			if err != nil {
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve categories: "+err.Error())
+				return
+			}
+			response = categories
+		} else {
+			// Get basic categories
+			categories, err := cs.CategoryRepo.GetAllCategories()
+			if err != nil {
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve categories: "+err.Error())
+				return
+			}
+			response = categories
 		}
-		utils.RespondWithJSON(w, http.StatusOK, categories)
+
+		utils.RespondWithJSON(w, http.StatusOK, response)
 	}
 }
 
@@ -62,26 +78,37 @@ func GetCategoryByID(cs *CategoryService) http.HandlerFunc {
 			return
 		}
 
-		// Get category by ID
-		var categoryName string
-		var err error
+		// Check if we should include post counts
+		includeCount := r.URL.Query().Get("include_count") == "true"
 
-		categoryName, err = cs.CategoryRepo.GetCategoryName(categoryID)
-		if err != nil {
-			if err == config.ErrCategoryNotFound {
-				utils.RespondWithError(w, http.StatusNotFound, "Category not found")
-			} else {
-				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve category: "+err.Error())
+		var response interface{}
+
+		if includeCount {
+			// Get category with post count
+			category, err := cs.CategoryRepo.GetCategoryWithPostCount(categoryID)
+			if err != nil {
+				if err == config.ErrCategoryNotFound {
+					utils.RespondWithError(w, http.StatusNotFound, "Category not found")
+				} else {
+					utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve category: "+err.Error())
+				}
+				return
 			}
-			return
+			response = category
+		} else {
+			// Get basic category
+			category, err := cs.CategoryRepo.GetCategoryByID(categoryID)
+			if err != nil {
+				if err == config.ErrCategoryNotFound {
+					utils.RespondWithError(w, http.StatusNotFound, "Category not found")
+				} else {
+					utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve category: "+err.Error())
+				}
+				return
+			}
+			response = category
 		}
 
-		// Build response
-		category := models.Category{
-			ID:   categoryID,
-			Name: categoryName,
-		}
-
-		utils.RespondWithJSON(w, http.StatusOK, category)
+		utils.RespondWithJSON(w, http.StatusOK, response)
 	}
 }

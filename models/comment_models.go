@@ -12,3 +12,8 @@ type Comment struct {
 	Likes     int        `json:"likes"`
 	Dislikes  int        `json:"dislikes"`
 }
+
+// CommentInput represents data needed to create or update a comment
+type CommentInput struct {
+	Content string `json:"content" binding:"required"`
+}

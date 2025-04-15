@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"platform.zone01.gr/git/ychaniot/forum/config"
+	"platform.zone01.gr/git/ychaniot/forum/models"
 	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
@@ -18,12 +19,12 @@ func NewReactionRepository(db *sql.DB) *ReactionRepository {
 }
 
 // ToggleReaction implements the logic to add/remove/change a reaction
-// Returns updated counts and a status indicating what happened to the reaction
-func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, reactionType int) (likes int, dislikes int, status string, err error) {
+// Returns a ReactionResponse with updated counts and status
+func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, reactionType int) (*models.ReactionResponse, error) {
 	// Start a transaction with serializable isolation for consistency
 	tx, err := r.DB.Begin()
 	if err != nil {
-		return 0, 0, "", fmt.Errorf("failed to begin transaction: %v", err)
+		return nil, fmt.Errorf("failed to begin transaction: %v", err)
 	}
 	defer tx.Rollback()
 
@@ -32,22 +33,22 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 		var exists int
 		err = tx.QueryRow("SELECT COUNT(*) FROM posts WHERE post_id = ?", postID).Scan(&exists)
 		if err != nil {
-			return 0, 0, "", fmt.Errorf("failed to check post existence: %v", err)
+			return nil, fmt.Errorf("failed to check post existence: %v", err)
 		}
 		if exists == 0 {
-			return 0, 0, "", config.ErrPostNotFound
+			return nil, config.ErrPostNotFound
 		}
 	} else if commentID != "" {
 		var exists int
 		err = tx.QueryRow("SELECT COUNT(*) FROM comments WHERE comment_id = ?", commentID).Scan(&exists)
 		if err != nil {
-			return 0, 0, "", fmt.Errorf("failed to check comment existence: %v", err)
+			return nil, fmt.Errorf("failed to check comment existence: %v", err)
 		}
 		if exists == 0 {
-			return 0, 0, "", config.ErrCommentNotFound
+			return nil, config.ErrCommentNotFound
 		}
 	} else {
-		return 0, 0, "", fmt.Errorf("either post_id or comment_id must be provided")
+		return nil, fmt.Errorf("either post_id or comment_id must be provided")
 	}
 
 	// Check if a reaction already exists
@@ -67,6 +68,7 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 	err = tx.QueryRow(query, args...).Scan(&existingID, &existingType)
 
 	var reactionID string
+	var status string
 	now := time.Now()
 
 	if err == sql.ErrNoRows {
@@ -85,12 +87,12 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 
 		_, err = tx.Exec(execQuery, execArgs...)
 		if err != nil {
-			return 0, 0, "", fmt.Errorf("failed to insert reaction: %v", err)
+			return nil, fmt.Errorf("failed to insert reaction: %v", err)
 		}
 
 		status = "added"
 	} else if err != nil {
-		return 0, 0, "", fmt.Errorf("failed to check existing reaction: %v", err)
+		return nil, fmt.Errorf("failed to check existing reaction: %v", err)
 	} else {
 		// Reaction exists
 		if existingType == reactionType {
@@ -106,7 +108,7 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 
 			_, err = tx.Exec(deleteQuery, args...)
 			if err != nil {
-				return 0, 0, "", fmt.Errorf("failed to delete reaction: %v", err)
+				return nil, fmt.Errorf("failed to delete reaction: %v", err)
 			}
 
 			status = "removed"
@@ -115,7 +117,7 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 			updateQuery := "UPDATE reactions SET reaction_type = ? WHERE reaction_id = ?"
 			_, err = tx.Exec(updateQuery, reactionType, existingID)
 			if err != nil {
-				return 0, 0, "", fmt.Errorf("failed to update reaction: %v", err)
+				return nil, fmt.Errorf("failed to update reaction: %v", err)
 			}
 
 			reactionID = existingID
@@ -143,21 +145,29 @@ func (r *ReactionRepository) ToggleReaction(userID, postID, commentID string, re
 		countArgs = []interface{}{commentID, commentID}
 	}
 
+	var likes, dislikes int
 	err = tx.QueryRow(countQuery, countArgs...).Scan(&likes, &dislikes)
 	if err != nil {
-		return 0, 0, "", fmt.Errorf("failed to get updated reaction counts: %v", err)
+		return nil, fmt.Errorf("failed to get updated reaction counts: %v", err)
 	}
 
 	// Commit the transaction
 	if err = tx.Commit(); err != nil {
-		return 0, 0, "", fmt.Errorf("failed to commit transaction: %v", err)
+		return nil, fmt.Errorf("failed to commit transaction: %v", err)
 	}
 
-	return likes, dislikes, status, nil
+	// Create and return response
+	response := &models.ReactionResponse{
+		Likes:    likes,
+		Dislikes: dislikes,
+		Status:   status,
+	}
+
+	return response, nil
 }
 
 // GetUserReaction gets the current reaction of a user on a post or comment
-func (r *ReactionRepository) GetUserReaction(userID, postID, commentID string) (reactionType int, exists bool, err error) {
+func (r *ReactionRepository) GetUserReaction(userID, postID, commentID string) (*int, error) {
 	var query string
 	var args []interface{}
 
@@ -168,21 +178,22 @@ func (r *ReactionRepository) GetUserReaction(userID, postID, commentID string) (
 		query = "SELECT reaction_type FROM reactions WHERE user_id = ? AND comment_id = ?"
 		args = []interface{}{userID, commentID}
 	} else {
-		return 0, false, fmt.Errorf("either post_id or comment_id must be provided")
+		return nil, fmt.Errorf("either post_id or comment_id must be provided")
 	}
 
-	err = r.DB.QueryRow(query, args...).Scan(&reactionType)
+	var reactionType int
+	err := r.DB.QueryRow(query, args...).Scan(&reactionType)
 	if err == sql.ErrNoRows {
-		return 0, false, nil
+		return nil, nil // No reaction found, return nil pointer
 	} else if err != nil {
-		return 0, false, err
+		return nil, err
 	}
 
-	return reactionType, true, nil
+	return &reactionType, nil
 }
 
 // GetReactionCounts gets the current like and dislike counts for a post or comment
-func (r *ReactionRepository) GetReactionCounts(postID, commentID string) (likes int, dislikes int, err error) {
+func (r *ReactionRepository) GetReactionCounts(postID, commentID string) (*models.ReactionCountResponse, error) {
 	var query string
 	var args []interface{}
 
@@ -201,13 +212,39 @@ func (r *ReactionRepository) GetReactionCounts(postID, commentID string) (likes 
 		`
 		args = []interface{}{commentID, commentID}
 	} else {
-		return 0, 0, fmt.Errorf("either post_id or comment_id must be provided")
+		return nil, fmt.Errorf("either post_id or comment_id must be provided")
 	}
 
-	err = r.DB.QueryRow(query, args...).Scan(&likes, &dislikes)
+	var likes, dislikes int
+	err := r.DB.QueryRow(query, args...).Scan(&likes, &dislikes)
 	if err != nil {
-		return 0, 0, err
+		return nil, err
 	}
 
-	return likes, dislikes, nil
+	counts := &models.ReactionCountResponse{
+		Likes:    likes,
+		Dislikes: dislikes,
+	}
+
+	return counts, nil
+}
+
+// GetReactionSummary gets both counts and user reaction in one call
+func (r *ReactionRepository) GetReactionSummary(userID, postID, commentID string) (*models.ReactionCountResponse, error) {
+	// First get the counts
+	counts, err := r.GetReactionCounts(postID, commentID)
+	if err != nil {
+		return nil, err
+	}
+
+	// If we have a userID, get their reaction
+	if userID != "" {
+		userReaction, err := r.GetUserReaction(userID, postID, commentID)
+		if err != nil {
+			return nil, err
+		}
+		counts.UserReaction = userReaction
+	}
+
+	return counts, nil
 }

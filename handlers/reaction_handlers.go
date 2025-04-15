@@ -8,6 +8,7 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/config"
 	"platform.zone01.gr/git/ychaniot/forum/middleware"
+	"platform.zone01.gr/git/ychaniot/forum/models"
 	"platform.zone01.gr/git/ychaniot/forum/repository"
 	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
@@ -88,10 +89,7 @@ func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 		}
 
 		// Parse reaction type from request body
-		var reqBody struct {
-			Type int `json:"type"`
-		}
-
+		var reqBody models.ReactionInput
 		err := json.NewDecoder(r.Body).Decode(&reqBody)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body")
@@ -105,7 +103,7 @@ func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 		}
 
 		// Toggle the reaction
-		likes, dislikes, status, err := rs.ReactionRepo.ToggleReaction(user.ID, postID, "", reqBody.Type)
+		reaction, err := rs.ReactionRepo.ToggleReaction(user.ID, postID, "", reqBody.Type)
 		if err != nil {
 			switch err {
 			case config.ErrPostNotFound:
@@ -117,11 +115,7 @@ func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 		}
 
 		// Return the updated counts and status
-		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
-			"likes":    likes,
-			"dislikes": dislikes,
-			"status":   status,
-		})
+		utils.RespondWithJSON(w, http.StatusOK, reaction)
 	}
 }
 
@@ -155,10 +149,7 @@ func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
 		}
 
 		// Parse reaction type from request body
-		var reqBody struct {
-			Type int `json:"type"`
-		}
-
+		var reqBody models.ReactionInput
 		err := json.NewDecoder(r.Body).Decode(&reqBody)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body")
@@ -172,7 +163,7 @@ func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
 		}
 
 		// Toggle the reaction
-		likes, dislikes, status, err := rs.ReactionRepo.ToggleReaction(user.ID, "", commentID, reqBody.Type)
+		reaction, err := rs.ReactionRepo.ToggleReaction(user.ID, "", commentID, reqBody.Type)
 		if err != nil {
 			switch err {
 			case config.ErrCommentNotFound:
@@ -184,11 +175,7 @@ func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
 		}
 
 		// Return the updated counts and status
-		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
-			"likes":    likes,
-			"dislikes": dislikes,
-			"status":   status,
-		})
+		utils.RespondWithJSON(w, http.StatusOK, reaction)
 	}
 }
 
@@ -208,37 +195,23 @@ func (rs *ReactionService) GetPostReactions() http.HandlerFunc {
 			return
 		}
 
-		// Get the counts
-		likes, dislikes, err := rs.ReactionRepo.GetReactionCounts(postID, "")
-		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get reaction counts: "+err.Error())
-			return
-		}
-
-		// Get user's reaction if authenticated
-		var userReaction int
-		var hasReaction bool
-
+		// Get the current user if authenticated
 		user := middleware.GetCurrentUser(r)
-		if user != nil {
-			userReaction, hasReaction, err = rs.ReactionRepo.GetUserReaction(user.ID, postID, "")
-			if err != nil {
-				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get user reaction: "+err.Error())
-				return
-			}
-		}
 
-		// Build response
-		response := map[string]interface{}{
-			"likes":    likes,
-			"dislikes": dislikes,
-		}
+		var response *models.ReactionCountResponse
+		var err error
 
 		if user != nil {
-			response["user_reaction"] = nil
-			if hasReaction {
-				response["user_reaction"] = userReaction
-			}
+			// Get reaction summary including user's reaction
+			response, err = rs.ReactionRepo.GetReactionSummary(user.ID, postID, "")
+		} else {
+			// Get only reaction counts
+			response, err = rs.ReactionRepo.GetReactionCounts(postID, "")
+		}
+
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get reaction information: "+err.Error())
+			return
 		}
 
 		utils.RespondWithJSON(w, http.StatusOK, response)
@@ -261,37 +234,23 @@ func (rs *ReactionService) GetCommentReactions() http.HandlerFunc {
 			return
 		}
 
-		// Get the counts
-		likes, dislikes, err := rs.ReactionRepo.GetReactionCounts("", commentID)
-		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get reaction counts: "+err.Error())
-			return
-		}
-
-		// Get user's reaction if authenticated
-		var userReaction int
-		var hasReaction bool
-
+		// Get the current user if authenticated
 		user := middleware.GetCurrentUser(r)
-		if user != nil {
-			userReaction, hasReaction, err = rs.ReactionRepo.GetUserReaction(user.ID, "", commentID)
-			if err != nil {
-				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get user reaction: "+err.Error())
-				return
-			}
-		}
 
-		// Build response
-		response := map[string]interface{}{
-			"likes":    likes,
-			"dislikes": dislikes,
-		}
+		var response *models.ReactionCountResponse
+		var err error
 
 		if user != nil {
-			response["user_reaction"] = nil
-			if hasReaction {
-				response["user_reaction"] = userReaction
-			}
+			// Get reaction summary including user's reaction
+			response, err = rs.ReactionRepo.GetReactionSummary(user.ID, "", commentID)
+		} else {
+			// Get only reaction counts
+			response, err = rs.ReactionRepo.GetReactionCounts("", commentID)
+		}
+
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to get reaction information: "+err.Error())
+			return
 		}
 
 		utils.RespondWithJSON(w, http.StatusOK, response)

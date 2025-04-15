@@ -29,44 +29,46 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(sessionRepo, userRepo)
 
-	// Create router
+	// Create main router
 	mux := http.NewServeMux()
 
-	// Apply authentication middleware
-	var handler http.Handler = authMiddleware.Authenticate(mux)
-
+	// API routes
 	// Auth routes
-	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
-	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))
-	mux.Handle("/api/auth/logout", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService))))
+	mux.HandleFunc("POST /api/auth/register", handlers.RegisterUser(authService))
+	mux.HandleFunc("POST /api/auth/login", handlers.LoginUser(authService))
+	mux.Handle("POST /api/auth/logout", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LogoutUser(authService))))
+
+	// User profile route
 
 	// Category routes
-	mux.HandleFunc("/api/categories", handlers.GetAllCategories(categoryService))
-	mux.HandleFunc("/api/categories/{id}", handlers.GetCategoryByID(categoryService))
+	mux.HandleFunc("GET /api/categories", handlers.GetAllCategories(categoryService))
+	mux.HandleFunc("GET /api/categories/{id}", handlers.GetCategoryByID(categoryService))
+	mux.HandleFunc("GET /api/categories/{id}/posts", handlers.CategoryPosts(postService))
 
 	// Posts routes
-	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
-	// TODO: Implement GetPostByID handler
-	// mux.HandleFunc("/api/posts/{id}", handlers.GetPostByID(postService))
-	mux.Handle("/api/posts/create", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostCreate(postService))))
-	mux.Handle("/api/posts/{id}/update", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostUpdate(postService))))
-	mux.Handle("/api/posts/{id}/delete", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostDelete(postService))))
-	mux.HandleFunc("/api/categories/{id}/posts", handlers.CategoryPosts(postService))
+	mux.HandleFunc("GET /api/posts", handlers.GetAllPosts(postService))
+	mux.HandleFunc("GET /api/posts/{id}", handlers.GetPostByID(postService))
+	mux.Handle("POST /api/posts", authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreatePost(postService))))
+	mux.Handle("PUT /api/posts/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UpdatePost(postService))))
+	mux.Handle("DELETE /api/posts/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.DeletePost(postService))))
+
+	// My posts routes (posts created by authenticated user)
+	mux.Handle("GET /api/my/posts", authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserPosts(postService))))
+	mux.Handle("GET /api/my/likes", authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetLikedPosts(postService))))
 
 	// Comment routes
-	mux.HandleFunc("/api/posts/{id}/comments", handlers.GetPostComments(commentService))
-	mux.Handle("/api/posts/{id}/comments", authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreateComment(commentService))))
-	mux.Handle("/api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UpdateComment(commentService))))
-	mux.Handle("/api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.DeleteComment(commentService))))
+	mux.HandleFunc("GET /api/posts/{id}/comments", handlers.GetPostComments(commentService))
+	mux.Handle("POST /api/posts/{id}/comments", authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreateComment(commentService))))
+	mux.Handle("PUT /api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UpdateComment(commentService))))
+	mux.Handle("DELETE /api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.DeleteComment(commentService))))
 
 	// Reaction routes
-	// Use the method provided by reactionService instead of non-existent handler functions
-	mux.HandleFunc("/api/posts/{id}/reactions", reactionService.GetPostReactions())
-	mux.Handle("/api/posts/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandlePostReaction())))
-	mux.HandleFunc("/api/comments/{id}/reactions", reactionService.GetCommentReactions())
-	mux.Handle("/api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandleCommentReaction())))
+	mux.HandleFunc("GET /api/posts/{id}/reactions", reactionService.GetPostReactions())
+	mux.Handle("POST /api/posts/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandlePostReaction())))
+	mux.HandleFunc("GET /api/comments/{id}/reactions", reactionService.GetCommentReactions())
+	mux.Handle("POST /api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandleCommentReaction())))
 
-	
 
-	return handler
+
+	return authMiddleware.Authenticate(mux)
 }
