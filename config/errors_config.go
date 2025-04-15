@@ -70,3 +70,27 @@ var (
 	ErrInvalidReactionType = errors.New("invalid reaction type")
 	ErrCommentIDRequired   = errors.New("comment ID is required")
 )
+// Post Errors
+var (
+	ErrPostNotFound       = errors.New("post not found")
+	ErrPostCreationFailed = errors.New("failed to create post")
+	ErrPostUpdateFailed   = errors.New("failed to update post")
+	ErrPostDeletionFailed = errors.New("failed to delete post")
+	ErrPostNotOwned       = errors.New("post not owned by user")
+)
+// Comment Errors
+var (
+	ErrCommentNotFound       = errors.New("comment not found")
+	ErrCommentCreationFailed = errors.New("failed to create comment")
+	ErrCommentUpdateFailed   = errors.New("failed to update comment")
+	ErrCommentDeletionFailed = errors.New("failed to delete comment")
+	ErrCommentNotOwned       = errors.New("comment not owned by user")
+	ErrCommentEmpty         = errors.New("comment content cannot be empty")
+	ErrCommentTooLong      = errors.New("comment content exceeds maximum length")
+	ErrCommentTooShort     = errors.New("comment content is too short")
+	ErrCommentNotAllowed   = errors.New("commenting is not allowed on this post")
+	ErrCommentNotEnabled  = errors.New("commenting is not enabled for this post")
+	ErrCommentNotPermitted = errors.New("commenting is not permitted for this user")
+	ErrCommentNotPermittedByUser = errors.New("commenting is not permitted by this user")
+	ErrCommentNotPermittedByPost = errors.New("commenting is not permitted by this post")
+)

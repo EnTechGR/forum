@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -15,13 +16,15 @@ import (
 type PostService struct {
 	PostRepo     *repository.PostRepository
 	CategoryRepo *repository.CategoryRepository
+	CommentRepo  *repository.CommentRepository
 }
 
 // NewPostService creates a new PostService
-func NewPostService(postRepo *repository.PostRepository, categoryRepo *repository.CategoryRepository) *PostService {
+func NewPostService(postRepo *repository.PostRepository, categoryRepo *repository.CategoryRepository, commentRepo *repository.CommentRepository) *PostService {
 	return &PostService{
 		PostRepo:     postRepo,
 		CategoryRepo: categoryRepo,
+		CommentRepo:  commentRepo,
 	}
 }
 
@@ -47,6 +50,57 @@ func GetAllPosts(ps *PostService) http.HandlerFunc {
 			return
 		}
 		utils.RespondWithJSON(w, http.StatusOK, posts)
+	}
+}
+
+// GetPostByID handles requests to retrieve a single post by its ID
+func GetPostByID(ps *PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET method
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
+			return
+		}
+
+		// Extract post ID from the URL
+		postID := r.PathValue("id")
+		if postID == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Post ID is required")
+			return
+		}
+
+		// Get the post from the repository
+		post, err := ps.PostRepo.GetPostByID(postID)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
+			} else {
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
+			}
+			return
+		}
+
+		// Get comments for this post
+		comments, err := ps.CommentRepo.GetCommentsByPostID(postID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve comments: "+err.Error())
+			return
+		}
+
+		// Build response with post and comments
+		response := map[string]interface{}{
+			"post":     post,
+			"comments": comments,
+		}
+
+		// Get the current user if authenticated
+		user := middleware.GetCurrentUser(r)
+		if user != nil {
+			// Check if the current user is the author
+			response["is_author"] = (user.ID == post.UserID)
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, response)
 	}
 }
 

@@ -118,6 +118,40 @@ func (r *PostRepository) GetPostsByCategory(categoryID string) ([]*models.Post, 
 	return posts, nil
 }
 
+// GetPostByID retrieves a specific post by its ID
+func (r *PostRepository) GetPostByID(postID string) (*models.Post, error) {
+	query := `
+		SELECT p.post_id, p.user_id, u.username, p.category_id, c.category_name, 
+		       p.content, p.created_at, p.updated_at,
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
+		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
+		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		FROM posts p
+		JOIN user u ON p.user_id = u.user_id
+		JOIN categories c ON p.category_id = c.category_id
+		WHERE p.post_id = ?
+	`
+
+	post := &models.Post{}
+	var updatedAt sql.NullTime
+
+	err := r.DB.QueryRow(query, postID).Scan(
+		&post.ID, &post.UserID, &post.Username, &post.CategoryID, &post.CategoryName,
+		&post.Content, &post.CreatedAt, &updatedAt,
+		&post.Comments, &post.Likes, &post.Dislikes,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if updatedAt.Valid {
+		t := updatedAt.Time
+		post.UpdatedAt = &t
+	}
+
+	return post, nil
+}
+
 // Create adds a new post
 func (r *PostRepository) Create(postCreate models.PostCreate) (*models.Post, error) {
 	// Begin transaction
