@@ -4,9 +4,9 @@ import (
 	"database/sql"
 	"time"
 
-	"forum/config"
-	"forum/models"
-	"forum/utils"
+	"platform.zone01.gr/git/ychaniot/forum/config"
+	"platform.zone01.gr/git/ychaniot/forum/models"
+	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
 // UserRepository handles user-related database operations

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"forum/models"
+	"platform.zone01.gr/git/ychaniot/forum/models"
 )
 
 // RespondWithError sends a standardized error response

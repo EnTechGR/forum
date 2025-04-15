@@ -4,9 +4,9 @@ import (
 	"database/sql"
 	"net/http"
 
-	"forum/handlers"
-	"forum/middleware"
-	"forum/repository"
+	"platform.zone01.gr/git/ychaniot/forum/handlers"
+	"platform.zone01.gr/git/ychaniot/forum/middleware"
+	"platform.zone01.gr/git/ychaniot/forum/repository"
 )
 
 // SetupRoutes configures all routes for the application
@@ -27,9 +27,6 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Create router
 	mux := http.NewServeMux()
 
-	// Define web routes
-	mux.HandleFunc("/", handlers.HomeHandler)
-
 	// Auth routes
 	mux.HandleFunc("/api/auth/register", handlers.RegisterUser(authService))
 	mux.HandleFunc("/api/auth/login", handlers.LoginUser(authService))
@@ -37,7 +34,7 @@ func SetupRoutes(db *sql.DB) http.Handler {
 
 	// Posts routes
 	mux.HandleFunc("/api/posts", handlers.GetAllPosts(postService))
-	mux.HandleFunc("/api/posts/", handlers.GetPostByID(postService))
+	//	mux.HandleFunc("/api/posts/", handlers.GetPostByID(postService))
 
 	// Post creation (separate endpoint)
 	mux.Handle("/api/posts/create", authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostCreate(postService))))
@@ -50,8 +47,8 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	mux.HandleFunc("/api/categories/", handlers.CategoryPosts(postService))
 
 	// User posts routes (protected)
-	mux.Handle("/api/users/me/posts", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UserPosts(postService))))
-	mux.Handle("/api/users/me/liked", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LikedPosts(postService))))
+	// mux.Handle("/api/users/me/posts", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UserPosts(postService))))
+	// mux.Handle("/api/users/me/liked", authMiddleware.RequireAuth(http.HandlerFunc(handlers.LikedPosts(postService))))
 
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)

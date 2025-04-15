@@ -3,7 +3,8 @@ package database
 import (
 	"database/sql"
 	"fmt"
-	"forum/utils"
+
+	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
 func populateCategories(db *sql.DB) error {
@@ -41,18 +42,17 @@ func populateCategories(db *sql.DB) error {
 	defer tx.Rollback()
 
 	// Prepare the insert statement - now includes category_id and category_number
-	stmt, err := tx.Prepare("INSERT INTO categories (category_id, category_number, category_name) VALUES (?, ?, ?)")
+	stmt, err := tx.Prepare("INSERT INTO categories (category_id, category_name) VALUES (?, ?)")
 	if err != nil {
 		return fmt.Errorf("failed to prepare statement: %v", err)
 	}
 	defer stmt.Close()
 
 	// Insert each category with an auto-incremented number starting from 1
-	for i, category := range categories {
+	for _, category := range categories {
 		categoryID := utils.GenerateUUID()
-		categoryNumber := i + 1
 
-		_, err = stmt.Exec(categoryID, categoryNumber, category)
+		_, err = stmt.Exec(categoryID, category)
 		if err != nil {
 			return fmt.Errorf("failed to insert category '%s': %v", category, err)
 		}

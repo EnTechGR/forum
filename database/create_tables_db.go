@@ -49,7 +49,6 @@ func createTables(db *sql.DB) error {
 		// Categories table
 		`CREATE TABLE IF NOT EXISTS categories (
     		category_id TEXT PRIMARY KEY,
-    		category_number INTEGER NOT NULL UNIQUE,
     		category_name TEXT NOT NULL UNIQUE
 		);`,
 
@@ -57,12 +56,18 @@ func createTables(db *sql.DB) error {
 		`CREATE TABLE IF NOT EXISTS posts (
 			post_id TEXT PRIMARY KEY,
 			user_id TEXT NOT NULL,
-			category_id TEXT NOT NULL,
 			content TEXT NOT NULL,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at TIMESTAMP,
-			FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
-			FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE CASCADE
+			FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
+		);`,
+
+		`CREATE TABLE IF NOT EXISTS post_categories (
+    		post_id TEXT NOT NULL,
+    		category_id TEXT NOT NULL,
+    		PRIMARY KEY (post_id, category_id),
+    		FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+    		FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE CASCADE
 		);`,
 
 		// Comments table

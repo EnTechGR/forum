@@ -5,10 +5,10 @@ import (
 	"log"
 	"net/http"
 
-	"forum/config"
-	"forum/models"
-	"forum/repository"
-	"forum/utils"
+	"platform.zone01.gr/git/ychaniot/forum/config"
+	"platform.zone01.gr/git/ychaniot/forum/models"
+	"platform.zone01.gr/git/ychaniot/forum/repository"
+	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
 // Authentication middleware checks if the user is authenticated

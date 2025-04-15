@@ -3,7 +3,7 @@ package utils
 import (
 	"regexp"
 
-	"forum/config"
+	"platform.zone01.gr/git/ychaniot/forum/config"
 )
 
 func ValidateEmail(email string) error {

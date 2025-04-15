@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	"forum/middleware"
-	"forum/models"
-	"forum/repository"
-	"forum/utils"
+	"platform.zone01.gr/git/ychaniot/forum/middleware"
+	"platform.zone01.gr/git/ychaniot/forum/models"
+	"platform.zone01.gr/git/ychaniot/forum/repository"
+	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
 // PostService handles post-related requests
@@ -41,7 +41,7 @@ func GetAllPosts(ps *PostService) http.HandlerFunc {
 		}
 
 		// Get all posts
-		posts, err := ps.PostRepo.GetAll()
+		posts, err := ps.PostRepo.GetAllPosts()
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
 			return
@@ -50,40 +50,7 @@ func GetAllPosts(ps *PostService) http.HandlerFunc {
 	}
 }
 
-// GetPostByID handles retrieving a specific post by ID
-func GetPostByID(postService *PostService) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow GET requests
-		if r.Method != http.MethodGet {
-			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-
-		// Extract post ID from the URL
-		postID := strings.TrimPrefix(r.URL.Path, "/api/posts/")
-
-		// Validate post ID format
-		if postID == "" || strings.Contains(postID, "/") {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid post ID")
-			return
-		}
-
-		// Get the post by ID
-		post, err := postService.PostRepo.GetPostByID(postID)
-		if err != nil {
-			if err.Error() == "post not found" {
-				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
-				return
-			}
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
-			return
-		}
-
-		// Return the post data
-		utils.RespondWithJSON(w, http.StatusOK, post)
-	}
-}
-
+// CategoryPosts handles GET requests to /api/categories/{id}/posts endpoint
 func CategoryPosts(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET method
@@ -91,109 +58,37 @@ func CategoryPosts(ps *PostService) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
-		// Extract category ID from the URL
-		path := strings.TrimPrefix(r.URL.Path, "/api/categories/")
-		parts := strings.Split(path, "/")
-		if len(parts) != 2 || parts[1] != "posts" {
-			utils.RespondWithError(w, http.StatusNotFound, "Invalid category posts endpoint")
+
+		// Extract category ID from the URL using PathValue
+		categoryID := r.PathValue("id")
+		if categoryID == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Category ID is required")
 			return
 		}
-		categoryID := parts[0]
-		// Validate category ID exists
-		category, err := ps.CategoryRepo.GetByID(categoryID)
+
+		// Get category name to verify it exists
+		categoryName, err := ps.CategoryRepo.GetCategoryName(categoryID)
 		if err != nil {
-			if err.Error() == "category not found" {
-				utils.RespondWithError(w, http.StatusNotFound, "Category not found")
-				return
-			}
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve category: "+err.Error())
+			utils.RespondWithError(w, http.StatusNotFound, "Category not found")
 			return
 		}
+
 		// Get posts for this category
-		posts, err := ps.CategoryRepo.GetPostsByCategory(categoryID)
+		posts, err := ps.PostRepo.GetPostsByCategory(categoryID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
 			return
 		}
+
 		// Build response with category information
 		response := map[string]interface{}{
-			"category": category,
-			"posts":    posts,
+			"category": models.Category{
+				ID:   categoryID,
+				Name: categoryName,
+			},
+			"posts": posts,
 		}
 		utils.RespondWithJSON(w, http.StatusOK, response)
-	}
-}
-
-// UserPosts handles requests to /api/users/{id}/posts endpoint
-func UserPosts(ps *PostService) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow GET method
-		if r.Method != http.MethodGet {
-			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-
-		// Check if the path follows the expected pattern
-		if !strings.HasPrefix(r.URL.Path, "/api/users/") || !strings.HasSuffix(r.URL.Path, "/posts") {
-			utils.RespondWithError(w, http.StatusNotFound, "Not found")
-			return
-		}
-
-		// Extract user ID from the URL
-		userID := strings.TrimPrefix(r.URL.Path, "/api/users/")
-		userID = strings.TrimSuffix(userID, "/posts")
-
-		// Handle special case for "me" endpoint (current user's posts)
-		if userID == "me" {
-			user := middleware.GetCurrentUser(r)
-			if user == nil {
-				utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
-				return
-			}
-			userID = user.ID
-		}
-
-		// Get posts for this user
-		posts, err := ps.PostRepo.GetPostsByUser(userID)
-		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve posts: "+err.Error())
-			return
-		}
-
-		utils.RespondWithJSON(w, http.StatusOK, posts)
-	}
-}
-
-// LikedPosts handles requests to /api/users/me/liked endpoint
-func LikedPosts(ps *PostService) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Only allow GET method
-		if r.Method != http.MethodGet {
-			utils.RespondWithError(w, http.StatusMethodNotAllowed, "Method not allowed")
-			return
-		}
-
-		// Check if the path is correct
-		if r.URL.Path != "/api/users/me/liked" {
-			utils.RespondWithError(w, http.StatusNotFound, "Not found")
-			return
-		}
-
-		// Check if user is authenticated
-		user := middleware.GetCurrentUser(r)
-		if user == nil {
-			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
-			return
-		}
-
-		// Get liked posts for this user
-		posts, err := ps.PostRepo.GetLikedPostsByUser(user.ID)
-		if err != nil {
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve liked posts: "+err.Error())
-			return
-		}
-
-		utils.RespondWithJSON(w, http.StatusOK, posts)
 	}
 }
 
@@ -208,13 +103,13 @@ func PostCreate(postService *PostService) http.HandlerFunc {
 
 		// Get the authenticated user (middleware already verified auth)
 		user := middleware.GetCurrentUser(r)
-
-		// Parse request body
-		var postInput struct {
-			CategoryID string `json:"category_id"`
-			Content    string `json:"content"`
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
 		}
 
+		// Parse request body
+		var postInput models.PostInput
 		err := json.NewDecoder(r.Body).Decode(&postInput)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
@@ -261,32 +156,17 @@ func PostUpdate(postService *PostService) http.HandlerFunc {
 
 		// Get the authenticated user (middleware already verified auth)
 		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
 
-		// Extract post ID from the URL - Updated for new path format
-		path := strings.TrimPrefix(r.URL.Path, "/api/posts/update/")
+		// Extract post ID from the URL
+		postID := strings.TrimPrefix(r.URL.Path, "/api/posts/update/")
 
 		// Validate post ID format
-		if path == "" || strings.Contains(path, "/") {
+		if postID == "" || strings.Contains(postID, "/") {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid post ID")
-			return
-		}
-
-		postID := path // Now path contains just the post ID
-
-		// Check if post exists and belongs to the user
-		existingPost, err := postService.PostRepo.GetPostByID(postID)
-		if err != nil {
-			if err.Error() == "post not found" {
-				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
-				return
-			}
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
-			return
-		}
-
-		// Verify ownership
-		if existingPost.UserID != user.ID {
-			utils.RespondWithError(w, http.StatusForbidden, "You don't have permission to update this post")
 			return
 		}
 
@@ -295,7 +175,7 @@ func PostUpdate(postService *PostService) http.HandlerFunc {
 			Content string `json:"content"`
 		}
 
-		err = json.NewDecoder(r.Body).Decode(&postInput)
+		err := json.NewDecoder(r.Body).Decode(&postInput)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body: "+err.Error())
 			return
@@ -307,9 +187,13 @@ func PostUpdate(postService *PostService) http.HandlerFunc {
 			return
 		}
 
-		// Update post using the repository's Update method
+		// Update post
 		updatedPost, err := postService.PostRepo.Update(postID, user.ID, postInput.Content)
 		if err != nil {
+			if strings.Contains(err.Error(), "not found or not owned") {
+				utils.RespondWithError(w, http.StatusForbidden, "Post not found or you don't have permission to update it")
+				return
+			}
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to update post: "+err.Error())
 			return
 		}
@@ -330,6 +214,10 @@ func PostDelete(postService *PostService) http.HandlerFunc {
 
 		// Get the authenticated user (middleware already verified auth)
 		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
 
 		// Extract post ID from the URL
 		postID := strings.TrimPrefix(r.URL.Path, "/api/posts/delete/")
@@ -340,26 +228,13 @@ func PostDelete(postService *PostService) http.HandlerFunc {
 			return
 		}
 
-		// Check if post exists and belongs to the user
-		existingPost, err := postService.PostRepo.GetPostByID(postID)
+		// Delete the post
+		err := postService.PostRepo.Delete(postID, user.ID)
 		if err != nil {
-			if err.Error() == "post not found" {
-				utils.RespondWithError(w, http.StatusNotFound, "Post not found")
+			if strings.Contains(err.Error(), "not found or not owned") {
+				utils.RespondWithError(w, http.StatusForbidden, "Post not found or you don't have permission to delete it")
 				return
 			}
-			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to retrieve post: "+err.Error())
-			return
-		}
-
-		// Verify ownership
-		if existingPost.UserID != user.ID {
-			utils.RespondWithError(w, http.StatusForbidden, "You don't have permission to delete this post")
-			return
-		}
-
-		// Delete the post (assume DeletePost method exists)
-		err = postService.PostRepo.Delete(postID, user.ID)
-		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to delete post: "+err.Error())
 			return
 		}

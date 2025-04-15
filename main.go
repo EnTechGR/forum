@@ -7,9 +7,9 @@ import (
 	"net/url"
 	"os"
 
-	"forum/database"
-	"forum/routes"
-	"forum/utils"
+	"platform.zone01.gr/git/ychaniot/forum/database"
+	"platform.zone01.gr/git/ychaniot/forum/routes"
+	"platform.zone01.gr/git/ychaniot/forum/utils"
 )
 
 func main() {
