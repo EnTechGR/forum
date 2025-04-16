@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum 01</title>
+</head>
+<body>
+    <h2>Categories</h2>
+    <ul>
+        {{range .Categories}}
+            <li>
+                {{.Name}}
+            </li>
+        {{else}}
+            <li>
+                No categories available.
+            </li>   
+        {{end}}
+    </ul>
+
+    <h2>Posts</h2>
+    
+        {{range .Posts}}
+            <div class="post">
+                <!-- Make the whole post clickable by wrapping it in a link -->
+                <a href="/posts/{{.ID}}" style="text-decoration: none; color: inherit;">
+                    <h3>{{.Content}}</h3>
+                    <p>Posted by {{.Username}} on {{.CreatedAt}}</p>
+                    <div>
+                        {{range .Categories}}
+                            <span>Category: {{.Name}}</span>
+                        {{end}}
+                    </div>
+                    <p>Likes: {{.Likes}} | Dislikes: {{.Dislikes}} | Comments: {{.Comments}}</p>
+                </a>
+            </div>
+            <hr>
+        {{else}}
+            <h2>No posts available.</h2>
+        {{end}}
+    
+
+    <p> </p>
+    <p> </p>
+    <p> </p>
+    <p> </p>
+    <br>
+    {{if .IsLogged}}
+        <form method="POST" action="/logout">
+            <button type="submit">Logout</button>
+        </form>
+    {{else}}
+        <form method="GET" action="/login">
+                <button type="submit">Login</button>
+        </form>
+    {{end}}
+
+</body>
+</html>
