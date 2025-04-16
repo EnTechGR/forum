@@ -51,7 +51,7 @@ func RegisterUser(AuthService *services.AuthService) http.HandlerFunc {
 		}
 
 		// Create user
-		user, err := AuthService.UserRepo.Create(reg)
+		user, err := AuthService.CreateUser(reg)
 		if err != nil {
 			switch err {
 			case errors.ErrEmailTaken, errors.ErrUsernameTaken:
@@ -100,7 +100,7 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
-		user, err := AuthService.UserRepo.Authenticate(login)
+		user, err := AuthService.AuthenticateUser(login)
 		if err != nil {
 			switch err {
 			case errors.ErrInvalidCredentials, errors.ErrUserNotFound:
@@ -112,7 +112,7 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 		}
 
 		// Create a new session
-		session, err := AuthService.SessionRepo.Create(user.ID, r.RemoteAddr)
+		session, err := AuthService.CreateSession(user.ID, r.RemoteAddr)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, errors.ErrSessionCreate.Error())
 			return
@@ -157,7 +157,7 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 		}
 
 		// Delete the session
-		err = AuthService.SessionRepo.Delete(cookie.Value)
+		err = AuthService.DeleteSession(cookie.Value)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, errors.ErrLogoutFail.Error())
 			return

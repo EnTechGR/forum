@@ -47,7 +47,7 @@ func CreateComment(CommentService *services.CommentService) http.HandlerFunc {
 		}
 
 		// Create the comment
-		comment, err := CommentService.CommentRepo.Create(user.ID, user.Username, postID, req.Content)
+		comment, err := CommentService.CreateComment(user.ID, user.Username, postID, req.Content)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return

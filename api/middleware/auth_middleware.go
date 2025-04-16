@@ -34,7 +34,7 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 
 		// Validate the session
-		session, err := m.AuthService.SessionRepo.GetBySessionID(cookie.Value)
+		session, err := m.AuthService.GetSessionByCookie(cookie.Value)
 		if err != nil {
 			// Session invalid or expired - just continue without authentication
 			next.ServeHTTP(w, r)
@@ -42,7 +42,7 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 
 		// Get the user
-		user, err := m.AuthService.UserRepo.GetByID(session.UserID)
+		user, err := m.AuthService.GetUserFromSession(session.UserID)
 		if err != nil {
 			next.ServeHTTP(w, r)
 			return

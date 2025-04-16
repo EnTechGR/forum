@@ -42,7 +42,7 @@ func CreatePost(PostService *services.PostService) http.HandlerFunc {
 		// Get category IDs for all category names
 		var categoryIDs []string
 		for _, categoryName := range req.CategoryNames {
-			categoryID, err := PostService.CategoryRepo.GetCategoryID(categoryName)
+			categoryID, err := PostService.GetCategoryIDByName(categoryName)
 			if err != nil {
 				utils.RespondWithError(w, http.StatusBadRequest, fmt.Sprintf("Invalid category: %s", categoryName))
 				return
@@ -51,7 +51,7 @@ func CreatePost(PostService *services.PostService) http.HandlerFunc {
 		}
 
 		// Create the post with multiple categories
-		postResponse, err := PostService.PostRepo.Create(user.ID, user.Username, categoryIDs, req.Content)
+		postResponse, err := PostService.CreatePost(user.ID, user.Username, categoryIDs, req.Content)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -71,7 +71,7 @@ func GetAllPosts(PostService *services.PostService) http.HandlerFunc {
 			return
 		}
 
-		posts, err := PostService.PostRepo.GetAllPosts()
+		posts, err := PostService.GetAllPosts()
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -95,7 +95,7 @@ func GetPostByID(PostService *services.PostService) http.HandlerFunc {
 		postID := r.PathValue("post_id")
 
 		// Get the single post with comments
-		singlePost, err := PostService.PostRepo.GetPostWithComments(postID)
+		singlePost, err := PostService.GetPostByID(postID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -120,7 +120,7 @@ func GetPostsByCategory(PostService *services.PostService) http.HandlerFunc {
 		categoryID := r.PathValue("category_id")
 
 		// Get posts for this category
-		posts, err := PostService.PostRepo.GetPostsByCategory(categoryID)
+		posts, err := PostService.GetPostsByCategoryID(categoryID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
 			return

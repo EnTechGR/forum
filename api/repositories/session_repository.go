@@ -92,7 +92,7 @@ func (r *SessionRepository) GetBySessionID(sessionID string) (*models.Session, e
 	return &session, nil
 }
 
-// Delete removes a session
+// Delete removes a session by its ID (cookie.Value)
 func (r *SessionRepository) Delete(sessionID string) error {
 	_, err := r.DB.Exec("DELETE FROM sessions WHERE session_id = ?", sessionID)
 	return err

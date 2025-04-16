@@ -112,8 +112,8 @@ func (r *UserRepository) GetByEmail(email string) (*models.User, error) {
 	return &user, nil
 }
 
-// GetByID retrieves a user by ID
-func (r *UserRepository) GetByID(id string) (*models.User, error) {
+// GetBySessionID retrieves a user by session ID
+func (r *UserRepository) GetBySessionID(id string) (*models.User, error) {
 	var user models.User
 
 	err := r.DB.QueryRow(

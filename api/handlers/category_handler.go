@@ -15,7 +15,7 @@ func GetAllCategories(CategoryService *services.CategoryService) http.HandlerFun
 			return
 		}
 
-		categories, err := CategoryService.CategoryRepo.GetAllCategories()
+		categories, err := CategoryService.GetAllCategories()
 		if err != nil {
 			http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
 			return
