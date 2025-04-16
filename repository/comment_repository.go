@@ -33,9 +33,7 @@ func (r *CommentRepository) GetCommentsByPostID(postID string) ([]models.Comment
 	}
 
 	query := `
-		SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at,
-		       (SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 2) AS dislikes
+		SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at
 		FROM comments c
 		JOIN user u ON c.user_id = u.user_id
 		WHERE c.post_id = ?
@@ -55,7 +53,6 @@ func (r *CommentRepository) GetCommentsByPostID(postID string) ([]models.Comment
 
 		err := rows.Scan(
 			&comment.ID, &comment.Username, &comment.Content, &comment.CreatedAt, &updatedAt,
-			&comment.Likes, &comment.Dislikes,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan comment row: %v", err)
@@ -79,9 +76,7 @@ func (r *CommentRepository) GetCommentsByPostID(postID string) ([]models.Comment
 // GetCommentByID retrieves a specific comment by its ID
 func (r *CommentRepository) GetCommentByID(commentID string) (*models.Comment, error) {
 	query := `
-		SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at,
-		       (SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 2) AS dislikes
+		SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at
 		FROM comments c
 		JOIN user u ON c.user_id = u.user_id
 		WHERE c.comment_id = ?
@@ -92,7 +87,6 @@ func (r *CommentRepository) GetCommentByID(commentID string) (*models.Comment, e
 
 	err := r.DB.QueryRow(query, commentID).Scan(
 		&comment.ID, &comment.Username, &comment.Content, &comment.CreatedAt, &updatedAt,
-		&comment.Likes, &comment.Dislikes,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -179,8 +173,6 @@ func (r *CommentRepository) Create(userID, postID, content string) (*models.Comm
 		Username:  username,
 		Content:   content,
 		CreatedAt: now,
-		Likes:     0,
-		Dislikes:  0,
 	}
 
 	return comment, nil
@@ -239,17 +231,6 @@ func (r *CommentRepository) Update(commentID, userID, content string) (*models.C
 		return nil, fmt.Errorf("failed to get created time: %v", err)
 	}
 
-	// Get likes and dislikes
-	var likes, dislikes int
-	err = tx.QueryRow(`
-		SELECT 
-			(SELECT COUNT(*) FROM reactions WHERE comment_id = ? AND reaction_type = 1) AS likes,
-			(SELECT COUNT(*) FROM reactions WHERE comment_id = ? AND reaction_type = 2) AS dislikes
-	`, commentID, commentID).Scan(&likes, &dislikes)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get comment reaction counts: %v", err)
-	}
-
 	// Commit transaction
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("failed to commit transaction: %v", err)
@@ -262,8 +243,6 @@ func (r *CommentRepository) Update(commentID, userID, content string) (*models.C
 		Content:   content,
 		CreatedAt: createdAt,
 		UpdatedAt: &now,
-		Likes:     likes,
-		Dislikes:  dislikes,
 	}
 
 	return comment, nil

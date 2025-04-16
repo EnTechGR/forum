@@ -30,35 +30,6 @@ func NewReactionService(reactionRepo *repository.ReactionRepository) *ReactionSe
 	}
 }
 
-// checkRateLimit checks if a user is within rate limits for reactions
-// Returns true if the request should be allowed, false if it should be blocked
-func (rs *ReactionService) checkRateLimit(userID string) bool {
-	rs.reactionLimitMux.Lock()
-	defer rs.reactionLimitMux.Unlock()
-
-	now := time.Now()
-	key := userID
-
-	// Clean up old entries
-	var validTimes []time.Time
-	for _, t := range rs.reactionLimits[key] {
-		if now.Sub(t) < 5*time.Second { // 5 second window
-			validTimes = append(validTimes, t)
-		}
-	}
-
-	rs.reactionLimits[key] = validTimes
-
-	// Check if rate limit exceeded (max 5 reactions per 5 seconds)
-	if len(validTimes) >= 5 {
-		return false
-	}
-
-	// Add this request
-	rs.reactionLimits[key] = append(rs.reactionLimits[key], now)
-	return true
-}
-
 // HandlePostReaction manages reactions to posts (add/remove/toggle)
 func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -72,12 +43,6 @@ func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 		user := middleware.GetCurrentUser(r)
 		if user == nil {
 			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
-			return
-		}
-
-		// Apply rate limiting
-		if !rs.checkRateLimit(user.ID) {
-			utils.RespondWithError(w, http.StatusTooManyRequests, "Rate limit exceeded. Please try again later.")
 			return
 		}
 
@@ -132,12 +97,6 @@ func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
 		user := middleware.GetCurrentUser(r)
 		if user == nil {
 			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
-			return
-		}
-
-		// Apply rate limiting
-		if !rs.checkRateLimit(user.ID) {
-			utils.RespondWithError(w, http.StatusTooManyRequests, "Rate limit exceeded. Please try again later.")
 			return
 		}
 

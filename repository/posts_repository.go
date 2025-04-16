@@ -24,9 +24,7 @@ func (r *PostRepository) GetAllPosts() ([]*models.PostResponse, error) {
 	// First, get all posts with basic information
 	query := `
 		SELECT p.post_id, p.user_id, u.username, p.content, p.created_at, p.updated_at,
-		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		ORDER BY p.created_at DESC
@@ -47,7 +45,7 @@ func (r *PostRepository) GetAllPosts() ([]*models.PostResponse, error) {
 
 		err := rows.Scan(
 			&post.ID, &userID, &post.Username, &post.Content, &post.CreatedAt, &updatedAt,
-			&post.Comments, &post.Likes, &post.Dislikes,
+			&post.Comments,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan post row: %v", err)
@@ -115,9 +113,7 @@ func (r *PostRepository) GetCategoriesForPost(postID string) ([]models.Category,
 func (r *PostRepository) GetPostsByCategory(categoryID string) ([]*models.PostResponse, error) {
 	query := `
 		SELECT p.post_id, p.user_id, u.username, p.content, p.created_at, p.updated_at,
-		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		JOIN post_categories pc ON p.post_id = pc.post_id
@@ -140,7 +136,7 @@ func (r *PostRepository) GetPostsByCategory(categoryID string) ([]*models.PostRe
 
 		err := rows.Scan(
 			&post.ID, &userID, &post.Username, &post.Content, &post.CreatedAt, &updatedAt,
-			&post.Comments, &post.Likes, &post.Dislikes,
+			&post.Comments,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan post row: %v", err)
@@ -173,9 +169,7 @@ func (r *PostRepository) GetPostByID(postID string) (*models.SinglePostResponse,
 	// Get post details
 	query := `
 		SELECT p.post_id, p.user_id, u.username, p.content, p.created_at, p.updated_at,
-		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		WHERE p.post_id = ?
@@ -188,7 +182,7 @@ func (r *PostRepository) GetPostByID(postID string) (*models.SinglePostResponse,
 
 	err := r.DB.QueryRow(query, postID).Scan(
 		&post.ID, &userID, &post.Username, &post.Content, &post.CreatedAt, &updatedAt,
-		&commentCount, &post.Likes, &post.Dislikes,
+		&commentCount,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get post: %v", err)
@@ -212,9 +206,7 @@ func (r *PostRepository) GetPostByID(postID string) (*models.SinglePostResponse,
 	// Get comments if there are any
 	if commentCount > 0 {
 		commentsQuery := `
-			SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at,
-				(SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 1) AS likes,
-				(SELECT COUNT(*) FROM reactions WHERE comment_id = c.comment_id AND reaction_type = 2) AS dislikes
+			SELECT c.comment_id, u.username, c.content, c.created_at, c.updated_at
 			FROM comments c
 			JOIN user u ON c.user_id = u.user_id
 			WHERE c.post_id = ?
@@ -233,7 +225,6 @@ func (r *PostRepository) GetPostByID(postID string) (*models.SinglePostResponse,
 
 			err := commentRows.Scan(
 				&comment.ID, &comment.Username, &comment.Content, &comment.CreatedAt, &commentUpdatedAt,
-				&comment.Likes, &comment.Dislikes,
 			)
 			if err != nil {
 				return nil, fmt.Errorf("failed to scan comment row: %v", err)
@@ -313,8 +304,6 @@ func (r *PostRepository) Create(postCreate models.PostCreate) (*models.PostRespo
 		Content:    postCreate.Content,
 		CreatedAt:  now,
 		Comments:   0,
-		Likes:      0,
-		Dislikes:   0,
 		Categories: categories,
 	}
 
@@ -392,14 +381,11 @@ func (r *PostRepository) Update(postID, userID string, content string, categoryI
 		return nil, fmt.Errorf("failed to get categories for post: %v", err)
 	}
 
-	// Get comment count, likes and dislikes
-	var comments, likes, dislikes int
+	// Get comment count
+	var comments int
 	err = r.DB.QueryRow(`
-		SELECT 
-			(SELECT COUNT(*) FROM comments WHERE post_id = ?) AS comment_count,
-			(SELECT COUNT(*) FROM reactions WHERE post_id = ? AND reaction_type = 1) AS likes,
-			(SELECT COUNT(*) FROM reactions WHERE post_id = ? AND reaction_type = 2) AS dislikes
-	`, postID, postID, postID).Scan(&comments, &likes, &dislikes)
+		SELECT COUNT(*) FROM comments WHERE post_id = ?
+	`, postID).Scan(&comments)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get post stats: %v", err)
 	}
@@ -412,8 +398,6 @@ func (r *PostRepository) Update(postID, userID string, content string, categoryI
 		CreatedAt:  now, // This should be fetched from the database
 		UpdatedAt:  &now,
 		Comments:   comments,
-		Likes:      likes,
-		Dislikes:   dislikes,
 		Categories: categories,
 	}
 
@@ -456,9 +440,7 @@ func (r *PostRepository) Delete(postID, userID string) error {
 func (r *PostRepository) GetPostsByUserID(userID string) ([]*models.PostResponse, error) {
 	query := `
 		SELECT p.post_id, p.user_id, u.username, p.content, p.created_at, p.updated_at,
-		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		WHERE p.user_id = ?
@@ -480,7 +462,7 @@ func (r *PostRepository) GetPostsByUserID(userID string) ([]*models.PostResponse
 
 		err := rows.Scan(
 			&post.ID, &postUserID, &post.Username, &post.Content, &post.CreatedAt, &updatedAt,
-			&post.Comments, &post.Likes, &post.Dislikes,
+			&post.Comments,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan post row: %v", err)
@@ -512,9 +494,7 @@ func (r *PostRepository) GetPostsByUserID(userID string) ([]*models.PostResponse
 func (r *PostRepository) GetLikedPostsByUserID(userID string) ([]*models.PostResponse, error) {
 	query := `
 		SELECT p.post_id, p.user_id, u.username, p.content, p.created_at, p.updated_at,
-		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
-		       (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes
+		       (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comment_count
 		FROM posts p
 		JOIN user u ON p.user_id = u.user_id
 		JOIN reactions r ON p.post_id = r.post_id
@@ -537,7 +517,7 @@ func (r *PostRepository) GetLikedPostsByUserID(userID string) ([]*models.PostRes
 
 		err := rows.Scan(
 			&post.ID, &postUserID, &post.Username, &post.Content, &post.CreatedAt, &updatedAt,
-			&post.Comments, &post.Likes, &post.Dislikes,
+			&post.Comments,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan post row: %v", err)

@@ -13,11 +13,9 @@ type Post struct {
 	CreatedAt     time.Time  `json:"created_at"`
 	UpdatedAt     *time.Time `json:"updated_at,omitempty"`
 	CommentsCount int        `json:"comments"`
-	Likes         int        `json:"likes"`
-	Dislikes      int        `json:"dislikes"`
 	Categories    []Category `json:"categories"`
 }
-	
+
 // PostCreate contains data needed to create a new post
 type PostCreate struct {
 	UserID      string   `json:"user_id"`

@@ -9,8 +9,7 @@ type Comment struct {
 	Content   string     `json:"comment_content"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-	Likes     int        `json:"likes"`
-	Dislikes  int        `json:"dislikes"`
+
 }
 
 // CommentInput represents data needed to create or update a comment

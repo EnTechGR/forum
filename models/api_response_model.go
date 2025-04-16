@@ -23,8 +23,6 @@ type PostResponse struct {
 	Content    string     `json:"post_content"`
 	CreatedAt  time.Time  `json:"created_at"`
 	UpdatedAt  *time.Time `json:"updated_at,omitempty"`
-	Likes      int        `json:"likes"`
-	Dislikes   int        `json:"dislikes"`
 	Comments   int        `json:"comments"`
 }
 
@@ -36,7 +34,5 @@ type SinglePostResponse struct {
 	Content    string     `json:"post_content"`
 	CreatedAt  time.Time  `json:"created_at"`
 	UpdatedAt  *time.Time `json:"updated_at,omitempty"`
-	Likes      int        `json:"likes"`
-	Dislikes   int        `json:"dislikes"`
 	Comments   []Comment  `json:"comments"`
 }

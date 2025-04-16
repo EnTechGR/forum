@@ -85,9 +85,8 @@ func GetPostByID(ps *PostService) http.HandlerFunc {
 		var isAuthor bool
 		if user != nil {
 			// We'd need to get the post's user ID to compare
-			// Since our PostResponse model doesn't include user_id, we might need to fetch it separately
-			// For now, we'll skip this and handle it in a future implementation
-			isAuthor = false
+			// This would require a separate query or adding user_id to the response model
+			isAuthor = false // This will need to be implemented properly
 		}
 
 		// Build response with post and authorship info
@@ -143,8 +142,8 @@ func CategoryPosts(ps *PostService) http.HandlerFunc {
 	}
 }
 
-// CreatePost returns a handler for creating new posts
-func CreatePost(ps *PostService) http.HandlerFunc {
+// PostCreate returns a handler for creating new posts
+func PostCreate(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -209,8 +208,8 @@ func CreatePost(ps *PostService) http.HandlerFunc {
 	}
 }
 
-// UpdatePost returns a handler for updating existing posts
-func UpdatePost(ps *PostService) http.HandlerFunc {
+// PostUpdate returns a handler for updating existing posts
+func PostUpdate	(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow PUT requests
 		if r.Method != http.MethodPut {
@@ -276,8 +275,8 @@ func UpdatePost(ps *PostService) http.HandlerFunc {
 	}
 }
 
-// DeletePost returns a handler for deleting existing posts
-func DeletePost(ps *PostService) http.HandlerFunc {
+// PostDelete returns a handler for deleting existing posts
+func PostDelete(ps *PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow DELETE requests
 		if r.Method != http.MethodDelete {
