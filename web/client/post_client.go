@@ -71,3 +71,30 @@ func (c *PostClient) GetPostByID(postID string) (*models.SinglePostResponse, err
 
 	return &post, nil
 }
+
+// GetPostsByCategory retrieves posts by category from the API
+func (c *PostClient) GetPostsByCategory(categoryID string) ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/categories/"+categoryID+"/posts", nil, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var posts []models.PostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &posts); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}

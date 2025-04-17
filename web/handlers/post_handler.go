@@ -47,3 +47,49 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 		}
 	}
 }
+
+// GetPostByCategory retrieves posts by category from the API
+func GetPostByCategory(postClient *client.PostClient, categoryClient *client.CategoryClient) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			// Render post form
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		categories, err := categoryClient.GetAllCategories()
+		if err != nil {
+			http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Get category ID from URL
+		categoryID := r.PathValue("category_id")
+
+		// Use client to fetch posts by category
+		posts, err := postClient.GetPostsByCategory(categoryID)
+		if err != nil {
+			http.Error(w, "Failed to fetch posts: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Check if user is logged in
+		sessionCookie, _ := r.Cookie("session_id")
+		isLogged := (sessionCookie != nil)
+
+		data := struct {
+			Categories []models.Category
+			Posts      []models.PostResponse
+			IsLogged   bool
+		}{
+			Categories: categories,
+			Posts:      posts,
+			IsLogged:   isLogged,
+		}
+
+		err = Templates.ExecuteTemplate(w, "index.html", data)
+		if err != nil {
+			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+		}
+	}
+}

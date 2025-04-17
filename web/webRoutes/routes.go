@@ -24,6 +24,7 @@ func SetUpWebRoutes() http.Handler {
 	mux.HandleFunc("/login", handlers.Login(authClient))
 	mux.HandleFunc("/register", handlers.Register(authClient))
 	mux.HandleFunc("/posts/{post_id}", handlers.GetPost(postClient))
+	mux.HandleFunc("/categories/{category_id}/posts", handlers.GetPostByCategory(postClient, categoryClient))
 
 	// protected routes
 	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout(authClient)))
