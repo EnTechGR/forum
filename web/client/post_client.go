@@ -1,0 +1,73 @@
+package client
+
+import (
+	"encoding/json"
+	"errors"
+
+	"platform.zone01.gr/git/ychaniot/forum/api/models"
+)
+
+type PostClient struct {
+	Client *Client
+}
+
+// NewPostClient creates a new post client
+func NewPostClient() *PostClient {
+	return &PostClient{
+		Client: NewClient(),
+	}
+}
+
+// GetAllPosts retrieves all posts from the API
+func (c *PostClient) GetAllPosts() ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/posts/all", nil, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var posts []models.PostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &posts); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+
+// GetPostByID retrieves a post by its ID from the API
+func (c *PostClient) GetPostByID(postID string) (*models.SinglePostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/posts/"+postID, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var post models.SinglePostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &post); err != nil {
+		return nil, err
+	}
+
+	return &post, nil
+}
