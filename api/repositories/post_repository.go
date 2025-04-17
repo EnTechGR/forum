@@ -486,3 +486,262 @@ func (r *PostRepository) GetPostsByCategory(categoryID string) ([]models.PostRes
 
 	return posts, nil
 }
+
+// GetPostsByUser retrieves all posts created by a specific user
+func (r *PostRepository) GetPostsByUser(userID string) ([]models.PostResponse, error) {
+	// Start a transaction
+	tx, err := r.DB.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("failed to begin transaction: %v", err)
+	}
+	defer tx.Rollback()
+
+	// Query posts by the specified user
+	query := `
+        SELECT 
+            p.post_id, 
+            u.username, 
+            p.content, 
+            p.created_at, 
+            p.updated_at,
+            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
+            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes,
+            (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comments
+        FROM posts p
+        JOIN user u ON p.user_id = u.user_id
+        WHERE p.user_id = ?
+        ORDER BY p.created_at DESC
+    `
+
+	rows, err := tx.Query(query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query posts by user: %v", err)
+	}
+	defer rows.Close()
+
+	var posts []models.PostResponse
+	postIDMap := make(map[string]int) // Map to track post indices
+
+	for rows.Next() {
+		var post models.PostResponse
+		var updatedAt sql.NullTime
+		var postID string
+
+		err := rows.Scan(
+			&postID,
+			&post.Username,
+			&post.Content,
+			&post.CreatedAt,
+			&updatedAt,
+			&post.Likes,
+			&post.Dislikes,
+			&post.Comments,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan post row: %v", err)
+		}
+
+		post.ID = postID
+		post.Categories = []models.Category{} // Initialize empty categories array
+
+		if updatedAt.Valid {
+			post.UpdatedAt = &updatedAt.Time
+		} else {
+			post.UpdatedAt = nil
+		}
+
+		posts = append(posts, post)
+		postIDMap[postID] = len(posts) - 1 // Store the index position
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over rows: %v", err)
+	}
+
+	// Now get categories for all posts
+	if len(posts) > 0 {
+		// Extract post IDs for the IN clause
+		var postIDs []string
+		for id := range postIDMap {
+			postIDs = append(postIDs, id)
+		}
+
+		// Create a placeholder string for the IN clause
+		placeholders := "?" + strings.Repeat(",?", len(postIDs)-1)
+
+		categoryQuery := fmt.Sprintf(`
+            SELECT pc.post_id, c.category_id, c.category_name
+            FROM post_categories pc
+            JOIN categories c ON pc.category_id = c.category_id
+            WHERE pc.post_id IN (%s)
+            ORDER BY c.category_name
+        `, placeholders)
+
+		// Create args slice for the query
+		args := make([]interface{}, len(postIDs))
+		for i, id := range postIDs {
+			args[i] = id
+		}
+
+		catRows, err := tx.Query(categoryQuery, args...)
+		if err != nil {
+			return nil, fmt.Errorf("failed to query categories: %v", err)
+		}
+		defer catRows.Close()
+
+		for catRows.Next() {
+			var postID string
+			var category models.Category
+
+			if err := catRows.Scan(&postID, &category.ID, &category.Name); err != nil {
+				return nil, fmt.Errorf("failed to scan category row: %v", err)
+			}
+
+			// Add category to the appropriate post
+			if idx, exists := postIDMap[postID]; exists {
+				posts[idx].Categories = append(posts[idx].Categories, category)
+			}
+		}
+
+		if err = catRows.Err(); err != nil {
+			return nil, fmt.Errorf("error iterating over category rows: %v", err)
+		}
+	}
+
+	// Commit the transaction
+	if err = tx.Commit(); err != nil {
+		return nil, fmt.Errorf("failed to commit transaction: %v", err)
+	}
+
+	return posts, nil
+}
+
+// GetLikedPostsByUser retrieves all posts liked by a specific user
+func (r *PostRepository) GetLikedPostsByUser(userID string) ([]models.PostResponse, error) {
+	// Start a transaction
+	tx, err := r.DB.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("failed to begin transaction: %v", err)
+	}
+	defer tx.Rollback()
+
+	// Query posts liked by the specified user
+	query := `
+        SELECT 
+            p.post_id, 
+            u.username, 
+            p.content, 
+            p.created_at, 
+            p.updated_at,
+            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 1) AS likes,
+            (SELECT COUNT(*) FROM reactions WHERE post_id = p.post_id AND reaction_type = 2) AS dislikes,
+            (SELECT COUNT(*) FROM comments WHERE post_id = p.post_id) AS comments
+        FROM posts p
+        JOIN user u ON p.user_id = u.user_id
+        JOIN reactions r ON p.post_id = r.post_id
+        WHERE r.user_id = ? AND r.reaction_type = 1 AND r.comment_id IS NULL
+        ORDER BY p.created_at DESC
+    `
+
+	rows, err := tx.Query(query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query liked posts: %v", err)
+	}
+	defer rows.Close()
+
+	var posts []models.PostResponse
+	postIDMap := make(map[string]int) // Map to track post indices
+
+	for rows.Next() {
+		var post models.PostResponse
+		var updatedAt sql.NullTime
+		var postID string
+
+		err := rows.Scan(
+			&postID,
+			&post.Username,
+			&post.Content,
+			&post.CreatedAt,
+			&updatedAt,
+			&post.Likes,
+			&post.Dislikes,
+			&post.Comments,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan post row: %v", err)
+		}
+
+		post.ID = postID
+		post.Categories = []models.Category{} // Initialize empty categories array
+
+		if updatedAt.Valid {
+			post.UpdatedAt = &updatedAt.Time
+		} else {
+			post.UpdatedAt = nil
+		}
+
+		posts = append(posts, post)
+		postIDMap[postID] = len(posts) - 1 // Store the index position
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over rows: %v", err)
+	}
+
+	// Now get categories for all posts
+	if len(posts) > 0 {
+		// Extract post IDs for the IN clause
+		var postIDs []string
+		for id := range postIDMap {
+			postIDs = append(postIDs, id)
+		}
+
+		// Create a placeholder string for the IN clause
+		placeholders := "?" + strings.Repeat(",?", len(postIDs)-1)
+
+		categoryQuery := fmt.Sprintf(`
+            SELECT pc.post_id, c.category_id, c.category_name
+            FROM post_categories pc
+            JOIN categories c ON pc.category_id = c.category_id
+            WHERE pc.post_id IN (%s)
+            ORDER BY c.category_name
+        `, placeholders)
+
+		// Create args slice for the query
+		args := make([]interface{}, len(postIDs))
+		for i, id := range postIDs {
+			args[i] = id
+		}
+
+		catRows, err := tx.Query(categoryQuery, args...)
+		if err != nil {
+			return nil, fmt.Errorf("failed to query categories: %v", err)
+		}
+		defer catRows.Close()
+
+		for catRows.Next() {
+			var postID string
+			var category models.Category
+
+			if err := catRows.Scan(&postID, &category.ID, &category.Name); err != nil {
+				return nil, fmt.Errorf("failed to scan category row: %v", err)
+			}
+
+			// Add category to the appropriate post
+			if idx, exists := postIDMap[postID]; exists {
+				posts[idx].Categories = append(posts[idx].Categories, category)
+			}
+		}
+
+		if err = catRows.Err(); err != nil {
+			return nil, fmt.Errorf("error iterating over category rows: %v", err)
+		}
+	}
+
+	// Commit the transaction
+	if err = tx.Commit(); err != nil {
+		return nil, fmt.Errorf("failed to commit transaction: %v", err)
+	}
+
+	return posts, nil
+}
