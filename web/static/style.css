@@ -228,6 +228,115 @@ input:focus, textarea:focus {
   color: var(--text-muted);
 }
 
+/* Create Post Styles */
+.create-post-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+}
+
+.create-post-title {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  font-weight: 500;
+}
+
+.create-post-form {
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+}
+
+.categories-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xs);
+}
+
+.category-option {
+  background-color: var(--bg-light);
+  border-radius: 50px;
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+
+.category-option:hover {
+  background-color: rgba(100, 181, 246, 0.1);
+  border-color: var(--primary-color);
+}
+
+.category-option input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  margin-right: 4px;
+  accent-color: var(--primary-color);
+}
+
+.category-name {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.create-post-button {
+  background-color: var(--primary-color);
+  color: var(--bg-dark);
+  border: none;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+  transition: background-color 0.2s;
+  flex: 1;
+}
+
+.create-post-button:hover {
+  background-color: var(--primary-hover);
+}
+
+.cancel-button {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius);
+  text-align: center;
+  font-size: var(--font-size-xs);
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.cancel-button:hover {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+}
+
 /* Auth Forms */
 .auth-container {
   max-width: 360px;

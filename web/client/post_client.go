@@ -3,6 +3,7 @@ package client
 import (
 	"encoding/json"
 	"errors"
+	"net/http"
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 )
@@ -97,4 +98,31 @@ func (c *PostClient) GetPostsByCategory(categoryID string) ([]models.PostRespons
 	}
 
 	return posts, nil
+}
+
+// CreatePost creates a new post
+func (c *PostClient) CreatePost(post models.CreatePostRequest, sessionCookie *http.Cookie) (*models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("POST", "/posts", post, []*http.Cookie{sessionCookie})
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var createdPost models.PostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &createdPost); err != nil {
+		return nil, err
+	}
+
+	return &createdPost, nil
 }
