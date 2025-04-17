@@ -4,57 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forum 01</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h2>Categories</h2>
-    <ul>
-        {{range .Categories}}
-            <li>
-                {{.Name}}
-            </li>
-        {{else}}
-            <li>
-                No categories available.
-            </li>   
-        {{end}}
-    </ul>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Forum</a>
+            <div class="navbar-nav">
+                {{if .IsLogged}}
+                    <a href="/create-post" class="nav-link">New Post</a>
+                    <a href="/profile" class="nav-link">Profile</a>
+                    <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                        <button type="submit" class="btn">Logout</button>
+                    </form>
+                {{else}}
+                    <a href="/login" class="nav-link">Login</a>
+                    <a href="/register" class="nav-link">Register</a>
+                {{end}}
+            </div>
+        </div>
+    </nav>
 
-    <h2>Posts</h2>
-    
-        {{range .Posts}}
-            <div class="post">
-                <!-- Make the whole post clickable by wrapping it in a link -->
-                <a href="/posts/{{.ID}}" style="text-decoration: none; color: inherit;">
-                    <h3>{{.Content}}</h3>
-                    <p>Posted by {{.Username}} on {{.CreatedAt}}</p>
-                    <div>
+    <div class="content-wrapper">
+        <div class="container">
+            <div class="forum-layout">
+                <!-- Categories Sidebar -->
+                <div class="sidebar">
+                    <h2 class="sidebar-title">Categories</h2>
+                    <ul class="categories-sidebar">
+                        <a href="/">
+                            <li class="category-item">
+                                All Categories
+                            </li>
+                        </a>
                         {{range .Categories}}
-                            <span>Category: {{.Name}}</span>
+                        <a href="/categories/{{.ID}}/posts">
+                            <li class="category-item">
+                                {{.Name}}
+                            </li>
+                        </a>
+                        {{else}}
+                            <li class="category-item">
+                                No categories
+                            </li>   
+                        {{end}}
+                    </ul>
+                </div>
+
+                <!-- Main Content - Posts -->
+                <div class="main-content">
+                    <h2 class="section-title">Latest Posts</h2>
+                    <div class="posts-container">
+                        {{range .Posts}}
+                            <div class="post-card">
+                                <a href="/posts/{{.ID}}">
+                                    <h3 class="post-title">{{.Content}}</h3>
+                                    <div class="post-meta">
+                                        <span>{{.Username}}</span>
+                                        <span>{{.CreatedAt}}</span>
+                                    </div>
+                                    {{if .Categories}}
+                                    <div class="post-categories">
+                                        {{range .Categories}}
+                                            <span class="category-tag">{{.Name}}</span>
+                                        {{end}}
+                                    </div>
+                                    {{end}}
+                                    <div class="post-stats">
+                                        <span>{{.Likes}} 👍</span>
+                                        <span>{{.Dislikes}} 👎</span>
+                                        <span>{{.Comments}} 💬</span>
+                                    </div>
+                                </a>
+                            </div>
+                        {{else}}
+                            <p class="no-posts">No posts available</p>
                         {{end}}
                     </div>
-                    <p>Likes: {{.Likes}} | Dislikes: {{.Dislikes}} | Comments: {{.Comments}}</p>
-                </a>
+                </div>
             </div>
-            <hr>
-        {{else}}
-            <h2>No posts available.</h2>
-        {{end}}
-    
+        </div>
+    </div>
 
-    <p> </p>
-    <p> </p>
-    <p> </p>
-    <p> </p>
-    <br>
-    {{if .IsLogged}}
-        <form method="POST" action="/logout">
-            <button type="submit">Logout</button>
-        </form>
-    {{else}}
-        <form method="GET" action="/login">
-                <button type="submit">Login</button>
-        </form>
-    {{end}}
-
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Forum</p>
+        </div>
+    </footer>
 </body>
 </html>
