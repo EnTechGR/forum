@@ -15,6 +15,8 @@
    - [Get All Posts](#get-all-posts)
    - [Get Post by ID](#get-post-by-id)
    - [Get Posts by Category](#get-posts-by-category)
+   - [Get Current User's Posts](#get-current-users-posts)
+   - [Get Posts Liked by Current User](#get-posts-liked-by-current-user)
 6. [Comments](#comments)
    - [Create Comment](#create-comment)
 7. [Categories](#categories)
@@ -383,6 +385,88 @@ GET /api/categories/{category_id}/posts
 
 - `500 Internal Server Error`: Specific error message depending on what went wrong
 
+### Get Current User's Posts
+
+Retrieves all posts created by the currently authenticated user.
+
+```
+GET /api/my/posts
+```
+
+**Headers:**
+- Include the session cookie received during login
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "post_id": "8a7d1e9c-3b5f-4f2a-8c1d-6e7f9a0b5c3d",
+      "username": "testuser",
+      "categories": [
+        {"category_id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d", "category_name": "Golang"},
+        {"category_id": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e", "category_name": "Programming"}
+      ],
+      "post_content": "This is my post about Go programming",
+      "created_at": "2023-05-15T15:30:45Z",
+      "updated_at": null,
+      "likes": 2,
+      "dislikes": 0,
+      "comments": 1
+    },
+    // Additional posts by the current user...
+  ]
+}
+```
+
+**Error Responses:**
+
+- `401 Unauthorized`: Not authenticated
+- `500 Internal Server Error`: Specific error message depending on what went wrong
+
+### Get Posts Liked by Current User
+
+Retrieves all posts that have been liked by the currently authenticated user.
+
+```
+GET /api/my/liked-posts
+```
+
+**Headers:**
+- Include the session cookie received during login
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "post_id": "8a7d1e9c-3b5f-4f2a-8c1d-6e7f9a0b5c3d",
+      "username": "anotheruser",
+      "categories": [
+        {"category_id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d", "category_name": "Golang"},
+        {"category_id": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e", "category_name": "Programming"}
+      ],
+      "post_content": "This is my post about Go programming",
+      "created_at": "2023-05-15T15:30:45Z",
+      "updated_at": null,
+      "likes": 1,
+      "dislikes": 0,
+      "comments": 0
+    },
+    // Additional posts liked by the current user...
+  ]
+}
+```
+
+**Error Responses:**
+
+- `401 Unauthorized`: Not authenticated
+- `500 Internal Server Error`: Specific error message depending on what went wrong
+
 ## Comments
 
 Comments allow users to respond to posts.
@@ -530,7 +614,6 @@ POST /api/comments/{comment_id}/reactions/{reaction_type}
 ```
 
 **Path Parameters:**
-- `post_id`: The ID of the post containing the comment
 - `comment_id`: The ID of the comment to react to
 - `reaction_type`: Type of reaction (1 for like, 2 for dislike)
 

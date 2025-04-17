@@ -44,6 +44,14 @@ curl -X GET http://localhost:8080/api/posts/{post_id} \
 curl -X GET http://localhost:8080/api/categories/{category_id}/posts \
   -b cookies.txt
 
+## Get Current User's Posts
+curl -X GET http://localhost:8080/api/user/posts \
+  -b cookies.txt
+
+## Get Posts Liked by Current User
+curl -X GET http://localhost:8080/api/user/liked-posts \
+  -b cookies.txt
+
 ## Create a Comment on a Post
 curl -X POST http://localhost:8080/api/posts/{post_id}/comment \
   -H "Content-Type: application/json" \
