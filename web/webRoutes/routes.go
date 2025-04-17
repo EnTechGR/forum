@@ -3,6 +3,7 @@ package webRoutes
 import (
 	"net/http"
 
+	"platform.zone01.gr/git/ychaniot/forum/web/client"
 	"platform.zone01.gr/git/ychaniot/forum/web/handlers"
 	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
@@ -10,17 +11,22 @@ import (
 func SetUpWebRoutes() http.Handler {
 	mux := http.NewServeMux()
 
+	// Create clients
+	authClient := client.NewAuthClient()
+	categoryClient := client.NewCategoryClient()
+	postClient := client.NewPostClient()
+
 	// Serve static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
 
 	// public routes
-	mux.HandleFunc("/", handlers.HomePage)
-	mux.HandleFunc("/login", handlers.Login)
-	mux.HandleFunc("/register", handlers.Register)
-	mux.HandleFunc("/posts/{post_id}", handlers.GetPost)
+	mux.HandleFunc("/", handlers.HomePage(categoryClient, postClient))
+	mux.HandleFunc("/login", handlers.Login(authClient))
+	mux.HandleFunc("/register", handlers.Register(authClient))
+	mux.HandleFunc("/posts/{post_id}", handlers.GetPost(postClient))
 
 	// protected routes
-	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout))
+	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout(authClient)))
 
 	return mux
 }
