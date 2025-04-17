@@ -42,3 +42,13 @@ func (ps *PostService) GetCategoryIDByName(categoryName string) (string, error) 
 func (ps *PostService) CreatePost(userID, username string, categoryIDs []string, content string) (*models.PostResponse, error) {
 	return ps.PostRepo.Create(userID, username, categoryIDs, content)
 }
+
+// GetUserPosts retrieves posts by user ID
+func (ps *PostService) GetUserPosts(userID string) ([]models.PostResponse, error) {
+	return ps.PostRepo.GetPostsByUser(userID)
+}
+
+// GetUserLikedPosts retrieves liked posts by user ID
+func (ps *PostService) GetUserLikedPosts(userID string) ([]models.PostResponse, error) {
+	return ps.PostRepo.GetLikedPostsByUser(userID)
+}
