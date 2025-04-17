@@ -248,9 +248,20 @@ POST /api/posts
     "post_content": "This is my post about Go programming",
     "created_at": "2023-05-15T15:30:45Z",
     "updated_at": null,
-    "likes": 0,
+    "likes": 2,
     "dislikes": 0,
-    "comments": 0
+    "comment_count": 1,
+    "comments": [
+      {
+        "comment_id": "9b8c7d6e-5f4a-3b2c-1d0e-9f8a7b6c5d4e",
+        "username": "anotheruser",
+        "comment_content": "Great post about Go!",
+        "created_at": "2023-05-15T16:42:30Z",
+        "updated_at": null,
+        "likes": 1,
+        "dislikes": 0
+      }
+    ]
   }
 }
 ```
