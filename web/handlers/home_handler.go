@@ -20,7 +20,7 @@ var Templates = template.Must(template.ParseGlob("web/templates/*.html"))
 func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
-			http.NotFound(w, r)
+			RenderErrorTemplate(w, http.StatusNotFound, "Page not found")
 			return
 		}
 
