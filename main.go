@@ -8,7 +8,7 @@ import (
 	"platform.zone01.gr/git/ychaniot/forum/api/database"
 	"platform.zone01.gr/git/ychaniot/forum/api/routes"
 	"platform.zone01.gr/git/ychaniot/forum/config"
-	"platform.zone01.gr/git/ychaniot/forum/web/webRoutes"
+	"platform.zone01.gr/git/ychaniot/forum/web/webroutes"
 )
 
 func main() {
@@ -31,7 +31,7 @@ func main() {
 	// Start web server in a goroutine
 	go func() {
 		// Setup web routes
-		webHandler := webRoutes.SetUpWebRoutes()
+		webHandler := webroutes.SetUpWebRoutes()
 		// Start the web server
 		webServerAddr := fmt.Sprintf("%s:%s", config.Config.WebServerHost, config.Config.WebServerPort)
 		fmt.Printf("Web server is running on %s\n", webServerAddr)

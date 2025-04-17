@@ -1,4 +1,4 @@
-package webRoutes
+package webroutes
 
 import (
 	"net/http"
