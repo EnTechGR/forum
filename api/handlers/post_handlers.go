@@ -130,3 +130,51 @@ func GetPostsByCategory(PostService *services.PostService) http.HandlerFunc {
 		utils.RespondWithSuccess(w, http.StatusOK, posts)
 	}
 }
+
+// GetPostsByUser handles the retrieval of posts by user
+func GetUserPosts(PostService *services.PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET requests
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, errors.ErrNotAllowed.Error())
+			return
+		}
+
+		// Get current user
+		user := middleware.GetCurrentUser(r)
+
+		// Get posts for this user
+		posts, err := PostService.GetUserPosts(user.ID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// Respond with the posts
+		utils.RespondWithSuccess(w, http.StatusOK, posts)
+	}
+}
+
+// GetUserLikedPosts handles the retrieval of posts liked by the user
+func GetUserLikedPosts(PostService *services.PostService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Only allow GET requests
+		if r.Method != http.MethodGet {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, errors.ErrNotAllowed.Error())
+			return
+		}
+
+		// Get current user
+		user := middleware.GetCurrentUser(r)
+
+		// Get liked posts for this user
+		posts, err := PostService.GetUserLikedPosts(user.ID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// Respond with the liked posts
+		utils.RespondWithSuccess(w, http.StatusOK, posts)
+	}
+}

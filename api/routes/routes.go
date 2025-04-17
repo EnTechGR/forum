@@ -67,6 +67,14 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	commentReactionHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.HandleCommentReaction(reactionService)))
 	mux.Handle("/api/comments/{comment_id}/reactions/{reaction_type}", commentReactionHandler)
 
+	// Get user posts
+	getUserPostsHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserPosts(postService)))
+	mux.Handle("/api/users/me/posts", getUserPostsHandler)
+
+	// Get user liked posts
+	getUserLikedPostsHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserLikedPosts(postService)))
+	mux.Handle("/api/users/me/liked-posts", getUserLikedPostsHandler)
+
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)
 }
