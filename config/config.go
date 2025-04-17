@@ -16,6 +16,7 @@ type AppConfig struct {
 	ApiServerPort string
 	WebServerHost string
 	WebServerPort string
+	BaseURL       string
 
 	// Database configuration
 	DBPath           string
@@ -44,6 +45,7 @@ func LoadConfig() {
 	Config.ApiServerPort = getEnv("API_SERVER_PORT", "8080")
 	Config.WebServerHost = getEnv("WEB_SERVER_HOST", "localhost")
 	Config.WebServerPort = getEnv("WEB_SERVER_PORT", "3000")
+	Config.BaseURL = getEnv("BASE_URL", "http://localhost:8080/api")
 	// Database configuration
 	Config.DBPath = getEnv("DB_PATH", "./database/forum.db")
 	Config.DBMaxConnections = getEnvAsInt("DB_MAX_CONNECTIONS", 10)
