@@ -31,6 +31,9 @@ func SetUpWebRoutes() http.Handler {
 	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout(authClient)))
 	mux.HandleFunc("/create-post", middleware.RequireAuth(handlers.CreatePost(postClient, categoryClient)))
 	mux.HandleFunc("/posts/{post_id}/comment", middleware.RequireAuth(handlers.CreateComment(commentClient)))
+	mux.HandleFunc("/profile", middleware.RequireAuth(handlers.ProfilePage(postClient)))
+	mux.HandleFunc("/profile/my-posts", middleware.RequireAuth(handlers.GetUserPosts(postClient)))
+	mux.HandleFunc("/profile/liked-posts", middleware.RequireAuth(handlers.GetLikedPosts(postClient)))
 
 	return mux
 }

@@ -126,3 +126,57 @@ func (c *PostClient) CreatePost(post models.CreatePostRequest, sessionCookie *ht
 
 	return &createdPost, nil
 }
+
+// GetUserPosts retrieves posts by user
+func (c *PostClient) GetUserPosts(sessionCookie *http.Cookie) ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/user/posts", nil, []*http.Cookie{sessionCookie})
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var posts []models.PostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &posts); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+
+// GetUserLikedPosts retrieves posts liked by user
+func (c *PostClient) GetUserLikedPosts(sessionCookie *http.Cookie) ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/user/liked-posts", nil, []*http.Cookie{sessionCookie})
+	if err != nil {
+		return nil, err
+	}
+
+	// Check if the request was successful
+	if !resp.Success {
+		return nil, errors.New(resp.Error)
+	}
+
+	// Convert the data to proper structure
+	var posts []models.PostResponse
+	respData, err := json.Marshal(resp.Data)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(respData, &posts); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}

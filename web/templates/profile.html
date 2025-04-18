@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Forum</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Forum</a>
+            <div class="navbar-nav">
+                <a href="/" class="nav-link">Home</a>
+                <!-- No need to check IsLogged since this is a protected route -->
+                <a href="/create-post" class="nav-link">New Post</a>
+                <a href="/profile" class="nav-link active">Profile</a>
+                <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                    <button type="submit" class="btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <div class="profile-tabs">
+                <form method="POST" action="/profile/my-posts" class="tab-form">
+                    <button type="submit" class="tab-btn active">My Posts</button>
+                </form>
+                <form method="POST" action="/profile/liked-posts" class="tab-form">
+                    <button type="submit" class="tab-btn">Liked Posts</button>
+                </form>
+            </div>
+            
+            <div class="posts-container">
+                {{if .Posts}}
+                    {{range .Posts}}
+                        <div class="post-card">
+                            <a href="/posts/{{.ID}}">
+                                <h3 class="post-title">{{.Content}}</h3>
+                                <div class="post-meta">
+                                    <span>{{.Username}}</span>
+                                    <span>{{.CreatedAt.Format "Jan 02, 2006"}}</span>
+                                </div>
+                                {{if .Categories}}
+                                <div class="post-categories">
+                                    {{range .Categories}}
+                                        <span class="category-tag">{{.Name}}</span>
+                                    {{end}}
+                                </div>
+                                {{end}}
+                                <div class="post-stats">
+                                    <span>{{.Likes}} 👍</span>
+                                    <span>{{.Dislikes}} 👎</span>
+                                    <span>{{.Comments}} 💬</span>
+                                </div>
+                            </a>
+                        </div>
+                    {{end}}
+                {{else}}
+                    <div class="empty-state">
+                        {{if eq .ViewType "posts"}}
+                            <p>You have no posts yet.</p>
+                            <a href="/create-post" class="action-button">Create a post</a>
+                        {{else}}
+                            <p>You have not reacted to any posts yet.</p>
+                            <a href="/" class="action-button">View all posts</a>
+                        {{end}}
+                    </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Forum</p>
+        </div>
+    </footer>
+</body>
+</html>
