@@ -32,8 +32,12 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Create router
 	mux := http.NewServeMux()
 
-	// Apply authentication middleware
+	// Serve static files
+	fileServer := http.FileServer(http.Dir("./static"))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", fileServer))
 
+	// Use simple index handler for homepage
+	mux.HandleFunc("/", handlers.IndexHandler())
 	// Auth routes
 	mux.HandleFunc("POST /api/auth/register", handlers.RegisterUser(authService))
 	mux.HandleFunc("POST /api/auth/login", handlers.LoginUser(authService))
@@ -61,11 +65,11 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	mux.Handle("PUT /api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.UpdateComment(commentService))))
 	mux.Handle("DELETE /api/comments/{id}", authMiddleware.RequireAuth(http.HandlerFunc(handlers.DeleteComment(commentService))))
 
-	// Reaction routes - both viewing and adding reactions require authentication
-	mux.Handle("GET /api/posts/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.GetPostReactions())))
-	mux.Handle("POST /api/posts/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandlePostReaction())))
-	mux.Handle("GET /api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.GetCommentReactions())))
-	mux.Handle("POST /api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(reactionService.HandleCommentReaction())))
+	// Reaction routes - all require authentication
+	mux.Handle("GET /api/posts/{id}/reactions", handlers.GetPostReactions(reactionService))
+	mux.Handle("POST /api/posts/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(handlers.HandlePostReaction(reactionService))))
+	mux.Handle("GET /api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetCommentReactions(reactionService))))
+	mux.Handle("POST /api/comments/{id}/reactions", authMiddleware.RequireAuth(http.HandlerFunc(handlers.HandleCommentReaction(reactionService))))
 
 	return authMiddleware.Authenticate(mux)
 }

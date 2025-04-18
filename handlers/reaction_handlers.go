@@ -3,8 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	"sync"
-	"time"
 
 	"platform.zone01.gr/git/ychaniot/forum/config"
 	"platform.zone01.gr/git/ychaniot/forum/middleware"
@@ -16,22 +14,17 @@ import (
 // ReactionService handles reaction-related requests
 type ReactionService struct {
 	ReactionRepo *repository.ReactionRepository
-	// Rate limiter for reactions
-	reactionLimits   map[string][]time.Time
-	reactionLimitMux sync.Mutex
 }
 
 // NewReactionService creates a new ReactionService
 func NewReactionService(reactionRepo *repository.ReactionRepository) *ReactionService {
 	return &ReactionService{
-		ReactionRepo:     reactionRepo,
-		reactionLimits:   make(map[string][]time.Time),
-		reactionLimitMux: sync.Mutex{},
+		ReactionRepo: reactionRepo,
 	}
 }
 
-// HandlePostReaction manages reactions to posts (add/remove/toggle)
-func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
+// HandlePostReaction processes reactions to posts (add/remove/toggle)
+func HandlePostReaction(rs *ReactionService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -84,8 +77,8 @@ func (rs *ReactionService) HandlePostReaction() http.HandlerFunc {
 	}
 }
 
-// HandleCommentReaction manages reactions to comments (add/remove/toggle)
-func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
+// HandleCommentReaction processes reactions to comments (add/remove/toggle)
+func HandleCommentReaction(rs *ReactionService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
@@ -138,8 +131,8 @@ func (rs *ReactionService) HandleCommentReaction() http.HandlerFunc {
 	}
 }
 
-// GetPostReactions gets the current reactions for a post
-func (rs *ReactionService) GetPostReactions() http.HandlerFunc {
+// GetPostReactions retrieves the current reactions for a post
+func GetPostReactions(rs *ReactionService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET requests
 		if r.Method != http.MethodGet {
@@ -177,8 +170,8 @@ func (rs *ReactionService) GetPostReactions() http.HandlerFunc {
 	}
 }
 
-// GetCommentReactions gets the current reactions for a comment
-func (rs *ReactionService) GetCommentReactions() http.HandlerFunc {
+// GetCommentReactions retrieves the current reactions for a comment
+func GetCommentReactions(rs *ReactionService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow GET requests
 		if r.Method != http.MethodGet {
