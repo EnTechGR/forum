@@ -15,6 +15,7 @@ func SetUpWebRoutes() http.Handler {
 	authClient := client.NewAuthClient()
 	categoryClient := client.NewCategoryClient()
 	postClient := client.NewPostClient()
+	commentClient := client.NewCommentClient()
 
 	// Serve static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
@@ -29,6 +30,7 @@ func SetUpWebRoutes() http.Handler {
 	// protected routes
 	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout(authClient)))
 	mux.HandleFunc("/create-post", middleware.RequireAuth(handlers.CreatePost(postClient, categoryClient)))
+	mux.HandleFunc("/posts/{post_id}/comment", middleware.RequireAuth(handlers.CreateComment(commentClient)))
 
 	return mux
 }
