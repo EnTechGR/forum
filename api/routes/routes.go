@@ -8,6 +8,7 @@ import (
 	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
 	"platform.zone01.gr/git/ychaniot/forum/api/repositories"
 	"platform.zone01.gr/git/ychaniot/forum/api/services"
+	"platform.zone01.gr/git/ychaniot/forum/api/utils"
 )
 
 // SetupRoutes configures all routes for the application
@@ -74,6 +75,12 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Get user liked posts
 	getUserLikedPostsHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserLikedPosts(postService)))
 	mux.Handle("/api/user/liked-posts", getUserLikedPostsHandler)
+
+	//Enpoint to check if user is authenticated
+	authenticatedHandler := authMiddleware.RequireAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		utils.RespondWithSuccess(w, http.StatusOK, nil)
+	}))
+	mux.Handle("/api/auth/user", authenticatedHandler)
 
 	// Apply the Authenticate middleware to all routes
 	return authMiddleware.Authenticate(mux)

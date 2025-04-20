@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"platform.zone01.gr/git/ychaniot/forum/api/errors"
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/api/services"
 	"platform.zone01.gr/git/ychaniot/forum/api/utils"
@@ -66,7 +67,7 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			utils.RespondWithError(w, http.StatusUnauthorized, "fuck you brother")
+			utils.RespondWithError(w, http.StatusUnauthorized, errors.ErrRequireAuth.Error())
 			return
 		}
 		next.ServeHTTP(w, r)
