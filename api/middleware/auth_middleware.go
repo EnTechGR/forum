@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 
-	"platform.zone01.gr/git/ychaniot/forum/api/errors"
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/api/services"
 	"platform.zone01.gr/git/ychaniot/forum/api/utils"
@@ -36,7 +35,15 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		// Validate the session
 		session, err := m.AuthService.GetSessionByCookie(cookie.Value)
 		if err != nil {
-			// Session invalid or expired - just continue without authentication
+			// Session invalid or expired - clear the cookie
+			http.SetCookie(w, &http.Cookie{
+				Name:     "session_id",
+				Value:    "",
+				Path:     "/",
+				MaxAge:   -1,
+				HttpOnly: true,
+			})
+			// Continue without authentication
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -59,7 +66,7 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			utils.RespondWithError(w, http.StatusUnauthorized, errors.ErrRequireAuth.Error())
+			utils.RespondWithError(w, http.StatusUnauthorized, "fuck you brother")
 			return
 		}
 		next.ServeHTTP(w, r)
