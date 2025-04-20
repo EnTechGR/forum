@@ -30,14 +30,11 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		// Check if user is logged in
-		// Get session cookie for authentication (if present)
-		sessionCookie, _ := r.Cookie("session_id")
-		isLogged := (sessionCookie != nil)
+		isLoggedIn := r.Context().Value("isLogged").(bool)
 
 		data := SinglePostData{
 			Post:     *post,
-			IsLogged: isLogged,
+			IsLogged: isLoggedIn,
 		}
 
 		// Render the post template with the post data
@@ -73,9 +70,7 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 			return
 		}
 
-		// Check if user is logged in
-		sessionCookie, _ := r.Cookie("session_id")
-		isLogged := (sessionCookie != nil)
+		isLoggedIn := r.Context().Value("isLogged").(bool)
 
 		data := struct {
 			Categories []models.Category
@@ -84,7 +79,7 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 		}{
 			Categories: categories,
 			Posts:      posts,
-			IsLogged:   isLogged,
+			IsLogged:   isLoggedIn,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
@@ -106,16 +101,14 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 				return
 			}
 
-			// Check if user is logged in
-			sessionCookie, _ := r.Cookie("session_id")
-			isLogged := (sessionCookie != nil)
+			isLoggedIn := r.Context().Value("isLogged").(bool)
 
 			data := struct {
 				Categories []models.Category
 				IsLogged   bool
 			}{
 				Categories: categories,
-				IsLogged:   isLogged,
+				IsLogged:   isLoggedIn,
 			}
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)

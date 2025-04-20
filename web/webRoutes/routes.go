@@ -18,6 +18,9 @@ func SetUpWebRoutes() http.Handler {
 	commentClient := client.NewCommentClient()
 	reactionClient := client.NewReactionClient()
 
+	// create middleware
+	authMiddleware := middleware.NewAuthMiddleware(authClient)
+
 	// Serve static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
 
@@ -29,14 +32,29 @@ func SetUpWebRoutes() http.Handler {
 	mux.HandleFunc("/categories/{category_id}/posts", handlers.GetPostByCategory(postClient, categoryClient))
 
 	// protected routes
-	mux.HandleFunc("/logout", middleware.RequireAuth(handlers.Logout(authClient)))
-	mux.HandleFunc("/create-post", middleware.RequireAuth(handlers.CreatePost(postClient, categoryClient)))
-	mux.HandleFunc("/posts/{post_id}/comment", middleware.RequireAuth(handlers.CreateComment(commentClient)))
-	mux.HandleFunc("/profile", middleware.RequireAuth(handlers.ProfilePage(postClient)))
-	mux.HandleFunc("/profile/my-posts", middleware.RequireAuth(handlers.GetUserPosts(postClient)))
-	mux.HandleFunc("/profile/liked-posts", middleware.RequireAuth(handlers.GetLikedPosts(postClient)))
-	mux.HandleFunc("/posts/{post_id}/reactions/{reaction_type}", middleware.RequireAuth(handlers.PostReactionHandler(reactionClient)))
-	mux.HandleFunc("/comments/{comment_id}/reactions/{reaction_type}", middleware.RequireAuth(handlers.CommentReactionHandler(reactionClient)))
+	logoutHandler := authMiddleware.RequireAuth(handlers.Logout(authClient))
+	mux.HandleFunc("/logout", logoutHandler)
 
-	return mux
+	createPostHandler := authMiddleware.RequireAuth(handlers.CreatePost(postClient, categoryClient))
+	mux.HandleFunc("/create-post", createPostHandler)
+
+	createCommentHandler := authMiddleware.RequireAuth(handlers.CreateComment(commentClient))
+	mux.HandleFunc("/posts/{post_id}/comment", createCommentHandler)
+
+	profileHandler := authMiddleware.RequireAuth(handlers.ProfilePage(postClient))
+	mux.HandleFunc("/profile", profileHandler)
+
+	userPostsHandler := authMiddleware.RequireAuth(handlers.GetUserPosts(postClient))
+	mux.HandleFunc("/profile/my-posts", userPostsHandler)
+
+	userLikedPosts := authMiddleware.RequireAuth(handlers.GetLikedPosts(postClient))
+	mux.HandleFunc("/profile/liked-posts", userLikedPosts)
+
+	postReaction := authMiddleware.RequireAuth(handlers.PostReactionHandler(reactionClient))
+	mux.HandleFunc("/posts/{post_id}/reactions/{reaction_type}", postReaction)
+
+	commentReaction := authMiddleware.RequireAuth(handlers.CommentReactionHandler(reactionClient))
+	mux.HandleFunc("/comments/{comment_id}/reactions/{reaction_type}", commentReaction)
+
+	return authMiddleware.Authenticate(mux)
 }
