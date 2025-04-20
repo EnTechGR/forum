@@ -13,7 +13,6 @@
             <a href="/" class="navbar-brand">Forum</a>
             <div class="navbar-nav">
                 <a href="/" class="nav-link">Home</a>
-                <!-- No need to check IsLogged since this is a protected route -->
                 <a href="/create-post" class="nav-link">New Post</a>
                 <a href="/profile" class="nav-link active">Profile</a>
                 <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
@@ -27,10 +26,10 @@
         <div class="container">
             <div class="profile-tabs">
                 <form method="POST" action="/profile/my-posts" class="tab-form">
-                    <button type="submit" class="tab-btn active">My Posts</button>
+                    <button type="submit" class="tab-btn {{if eq .ViewType "posts"}}active{{end}}">My Posts</button>
                 </form>
                 <form method="POST" action="/profile/liked-posts" class="tab-form">
-                    <button type="submit" class="tab-btn">Liked Posts</button>
+                    <button type="submit" class="tab-btn {{if eq .ViewType "liked"}}active{{end}}">Liked Posts</button>
                 </form>
             </div>
             
