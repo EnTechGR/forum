@@ -10,7 +10,7 @@
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container navbar-container">
-            <a href="/" class="navbar-brand">Forum</a>
+            <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
                 {{if .IsLogged}}
                     <a href="/create-post" class="nav-link">New Post</a>
@@ -19,7 +19,8 @@
                         <button type="submit" class="btn">Logout</button>
                     </form>
                 {{else}}
-                    <a href="/login" class="nav-link">Login/Register</a>
+                    <a href="/login" class="nav-link">Login</a>
+                    <a href="/register" class="nav-link">Register</a>
                 {{end}}
             </div>
         </div>
@@ -32,11 +33,6 @@
                 <div class="sidebar">
                     <h2 class="sidebar-title">Categories</h2>
                     <ul class="categories-sidebar">
-                        <a href="/">
-                            <li class="category-item">
-                                All Categories
-                            </li>
-                        </a>
                         {{range .Categories}}
                         <a href="/categories/{{.ID}}/posts">
                             <li class="category-item">
@@ -61,7 +57,7 @@
                                     <h3 class="post-title">{{.Content}}</h3>
                                     <div class="post-meta">
                                         <span>{{.Username}}</span>
-                                        <span>{{.CreatedAt}}</span>
+                                        <span>{{.CreatedAt.Format "02/01/2006 15:04"}}</span>
                                     </div>
                                     {{if .Categories}}
                                     <div class="post-categories">
@@ -70,12 +66,21 @@
                                         {{end}}
                                     </div>
                                     {{end}}
-                                    <div class="post-stats">
+                                </a>
+                                <div class="post-stats">
+                                    {{if $.IsLogged}}
+                                        <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
+                                            <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
+                                        </form>
+                                        <form method="POST" action="/posts/{{.ID}}/reactions/2" class="reaction-form">
+                                            <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
+                                        </form>
+                                    {{else}}
                                         <span>{{.Likes}} 👍</span>
                                         <span>{{.Dislikes}} 👎</span>
-                                        <span>{{.Comments}} 💬</span>
-                                    </div>
-                                </a>
+                                    {{end}}
+                                    <span class="comment-count">{{.Comments}} 💬</span>
+                                </div>
                             </div>
                         {{else}}
                             <p class="no-posts">No posts available</p>
@@ -88,7 +93,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 Forum</p>
+            <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
 </body>

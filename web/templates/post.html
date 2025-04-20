@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Post - Forum</title>
+    <title>Post - Forum 01</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container navbar-container">
-            <a href="/" class="navbar-brand">Forum</a>
+            <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
                 <a href="/" class="nav-link">Home</a>
                 {{if .IsLogged}}
@@ -33,7 +33,7 @@
             <div class="post-detail">
                 <div class="post-meta">
                     <span>{{.Post.Username}}</span>
-                    <span>{{.Post.CreatedAt}}</span>
+                    <span>{{.Post.CreatedAt.Format "02/01/2006 15:04"}}</span>
                 </div>
                 
                 <h2 class="post-title">{{.Post.Content}}</h2>
@@ -47,8 +47,17 @@
                 {{end}}
                 
                 <div class="post-stats">
-                    <span>{{.Post.Likes}} 👍</span>
-                    <span>{{.Post.Dislikes}} 👎</span>
+                    {{if .IsLogged}}
+                        <form method="POST" action="/posts/{{.Post.ID}}/reactions/1" class="reaction-form">
+                            <button type="submit" class="reaction-btn">{{.Post.Likes}} 👍</button>
+                        </form>
+                        <form method="POST" action="/posts/{{.Post.ID}}/reactions/2" class="reaction-form">
+                            <button type="submit" class="reaction-btn">{{.Post.Dislikes}} 👎</button>
+                        </form>
+                    {{else}}
+                        <span>{{.Post.Likes}} 👍</span>
+                        <span>{{.Post.Dislikes}} 👎</span>
+                    {{end}}
                 </div>
                 
                 <!-- Comments section -->
@@ -59,12 +68,21 @@
                         <div class="comment">
                             <div class="comment-meta">
                                 <span>{{.Username}}</span>
-                                <span>{{.CreatedAt}}</span>
+                                <span>{{.CreatedAt.Format "02/01/2006 15:04"}}</span>
                             </div>
                             <p class="comment-content">{{.Content}}</p>
                             <div class="comment-reactions">
-                                <span>{{.Likes}} 👍</span>
-                                <span>{{.Dislikes}} 👎</span>
+                                {{if $.IsLogged}}
+                                    <form method="POST" action="/comments/{{.ID}}/reactions/1" class="reaction-form">
+                                        <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
+                                    </form>
+                                    <form method="POST" action="/comments/{{.ID}}/reactions/2" class="reaction-form">
+                                        <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
+                                    </form>
+                                {{else}}
+                                    <span>{{.Likes}} 👍</span>
+                                    <span>{{.Dislikes}} 👎</span>
+                                {{end}}
                             </div>
                         </div>
                     {{else}}
@@ -94,7 +112,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 Forum</p>
+            <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
 </body>

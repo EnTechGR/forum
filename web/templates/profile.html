@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Forum</title>
+    <title>Profile - Forum 01</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container navbar-container">
-            <a href="/" class="navbar-brand">Forum</a>
+            <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
                 <a href="/" class="nav-link">Home</a>
                 <a href="/create-post" class="nav-link">New Post</a>
@@ -41,7 +41,7 @@
                                 <h3 class="post-title">{{.Content}}</h3>
                                 <div class="post-meta">
                                     <span>{{.Username}}</span>
-                                    <span>{{.CreatedAt.Format "Jan 02, 2006"}}</span>
+                                    <span>{{.CreatedAt.Format "02/01/2006 15:04"}}</span>
                                 </div>
                                 {{if .Categories}}
                                 <div class="post-categories">
@@ -50,12 +50,16 @@
                                     {{end}}
                                 </div>
                                 {{end}}
-                                <div class="post-stats">
-                                    <span>{{.Likes}} 👍</span>
-                                    <span>{{.Dislikes}} 👎</span>
-                                    <span>{{.Comments}} 💬</span>
-                                </div>
                             </a>
+                            <div class="post-stats">
+                                <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
+                                    <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
+                                </form>
+                                <form method="POST" action="/posts/{{.ID}}/reactions/2" class="reaction-form">
+                                    <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
+                                </form>
+                                <span class="comment-count">{{.Comments}} 💬</span>
+                            </div>
                         </div>
                     {{end}}
                 {{else}}
@@ -65,7 +69,7 @@
                             <a href="/create-post" class="action-button">Create a post</a>
                         {{else}}
                             <p>You have not reacted to any posts yet.</p>
-                            <a href="/" class="action-button">View all posts</a>
+                            <a href="/" class="action-button">Homepage to view posts</a>
                         {{end}}
                     </div>
                 {{end}}
@@ -75,7 +79,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 Forum</p>
+            <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
 </body>
