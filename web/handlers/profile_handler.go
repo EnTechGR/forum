@@ -25,7 +25,7 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 		// Since we will show first the user's posts by default, we will pass the user's posts to the template
 		posts, err := postClient.GetUserPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "apo do to pires", http.StatusInternalServerError)
 			return
 		}
 

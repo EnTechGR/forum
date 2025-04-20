@@ -38,9 +38,14 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 			return
 		}
 
+		var isLoggedIn bool
 		// Check if user is logged from cookies
-		_, err = r.Cookie("session_id")
-		isLoggedIn := (err == nil)
+		cookie, err := r.Cookie("session_id")
+		if err != nil || cookie.Value == "" {
+			isLoggedIn = false
+		} else {
+			isLoggedIn = true
+		}
 
 		var data = HomePageData{
 			Categories: categories,
