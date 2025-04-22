@@ -5,11 +5,12 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type SinglePostData struct {
-	Post     models.SinglePostResponse
-	IsLogged bool
+	Post models.SinglePostResponse
+	User *models.User
 }
 
 func GetPost(postClient *client.PostClient) http.HandlerFunc {
@@ -30,11 +31,11 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		isLoggedIn := r.Context().Value("isLogged").(bool)
+		user := middleware.GetCurrentUser(r)
 
 		data := SinglePostData{
-			Post:     *post,
-			IsLogged: isLoggedIn,
+			Post: *post,
+			User: user,
 		}
 
 		// Render the post template with the post data
@@ -70,16 +71,16 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 			return
 		}
 
-		isLoggedIn := r.Context().Value("isLogged").(bool)
+		user := middleware.GetCurrentUser(r)
 
 		data := struct {
 			Categories []models.Category
 			Posts      []models.PostResponse
-			IsLogged   bool
+			User       *models.User
 		}{
 			Categories: categories,
 			Posts:      posts,
-			IsLogged:   isLoggedIn,
+			User:       user,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
@@ -101,14 +102,14 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 				return
 			}
 
-			isLoggedIn := r.Context().Value("isLogged").(bool)
+			user := middleware.GetCurrentUser(r)
 
 			data := struct {
 				Categories []models.Category
-				IsLogged   bool
+				User       *models.User
 			}{
 				Categories: categories,
-				IsLogged:   isLoggedIn,
+				User:       user,
 			}
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)

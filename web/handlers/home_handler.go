@@ -7,12 +7,13 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type HomePageData struct {
 	Categories []models.Category
 	Posts      []models.PostResponse
-	IsLogged   bool
+	User       *models.User
 }
 
 var Templates = template.Must(template.ParseGlob("web/templates/*.html"))
@@ -38,12 +39,12 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 			return
 		}
 
-		isLoggedIn := r.Context().Value("isLogged").(bool)
+		user := middleware.GetCurrentUser(r)
 
 		var data = HomePageData{
 			Categories: categories,
 			Posts:      posts,
-			IsLogged:   isLoggedIn,
+			User:       user,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)

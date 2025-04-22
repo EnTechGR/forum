@@ -12,7 +12,7 @@
         <div class="container navbar-container">
             <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
-                {{if .IsLogged}}
+                {{if .User}}
                     <a href="/create-post" class="nav-link">New Post</a>
                     <a href="/profile" class="nav-link">Profile</a>
                     <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
@@ -49,6 +49,7 @@
 
                 <!-- Main Content - Posts -->
                 <div class="main-content">
+                    <h2 class="navbar-brand"> Welcome, {{.User.Username}}</h2>
                     <h2 class="section-title">Latest Posts</h2>
                     <div class="posts-container">
                         {{range .Posts}}
@@ -68,7 +69,7 @@
                                     {{end}}
                                 </a>
                                 <div class="post-stats">
-                                    {{if $.IsLogged}}
+                                    {{if $.User}}
                                         <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
                                             <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
                                         </form>

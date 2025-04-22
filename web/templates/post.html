@@ -13,7 +13,7 @@
             <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
                 <a href="/" class="nav-link">Home</a>
-                {{if .IsLogged}}
+                {{if .User}}
                     <a href="/create-post" class="nav-link">New Post</a>
                     <a href="/profile" class="nav-link">Profile</a>
                     <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
@@ -47,7 +47,7 @@
                 {{end}}
                 
                 <div class="post-stats">
-                    {{if .IsLogged}}
+                    {{if .User}}
                         <form method="POST" action="/posts/{{.Post.ID}}/reactions/1" class="reaction-form">
                             <button type="submit" class="reaction-btn">{{.Post.Likes}} 👍</button>
                         </form>
@@ -72,7 +72,7 @@
                             </div>
                             <p class="comment-content">{{.Content}}</p>
                             <div class="comment-reactions">
-                                {{if $.IsLogged}}
+                                {{if $.User}}
                                     <form method="POST" action="/comments/{{.ID}}/reactions/1" class="reaction-form">
                                         <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
                                     </form>
@@ -90,7 +90,7 @@
                     {{end}}
                     
                     <!-- Comment form if logged in -->
-                    {{if .IsLogged}}
+                    {{if .User}}
                         <div class="comment-form">
                             <h4 class="comment-form-title">Add comment</h4>
                             <form method="POST" action="/posts/{{.Post.ID}}/comment" style="padding: 0; background: transparent; border: 0;">
