@@ -1,4 +1,11 @@
+# Environment variables
 .env
+
+# Database files
 *.db
+database/*.db
+database/forum.db
+**/forum.db
+
+# Session cookies
 cookies.txt
-forum.db

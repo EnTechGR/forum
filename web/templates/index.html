@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum 01</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Forum 01</a>
+            <div class="navbar-nav">
+                {{if .IsLogged}}
+                    <a href="/create-post" class="nav-link">New Post</a>
+                    <a href="/profile" class="nav-link">Profile</a>
+                    <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                        <button type="submit" class="btn">Logout</button>
+                    </form>
+                {{else}}
+                    <a href="/login" class="nav-link">Login</a>
+                    <a href="/register" class="nav-link">Register</a>
+                {{end}}
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <div class="forum-layout">
+                <!-- Categories Sidebar -->
+                <div class="sidebar">
+                    <h2 class="sidebar-title">Categories</h2>
+                    <ul class="categories-sidebar">
+                        {{range .Categories}}
+                        <a href="/categories/{{.ID}}/posts">
+                            <li class="category-item">
+                                {{.Name}}
+                            </li>
+                        </a>
+                        {{else}}
+                            <li class="category-item">
+                                No categories
+                            </li>   
+                        {{end}}
+                    </ul>
+                </div>
+
+                <!-- Main Content - Posts -->
+                <div class="main-content">
+                    <h2 class="section-title">Latest Posts</h2>
+                    <div class="posts-container">
+                        {{range .Posts}}
+                            <div class="post-card">
+                                <a href="/posts/{{.ID}}">
+                                    <h3 class="post-title">{{.Content}}</h3>
+                                    <div class="post-meta">
+                                        <span>{{.Username}}</span>
+                                        <span>{{.CreatedAt.Format "02/01/2006 15:04"}}</span>
+                                    </div>
+                                    {{if .Categories}}
+                                    <div class="post-categories">
+                                        {{range .Categories}}
+                                            <span class="category-tag">{{.Name}}</span>
+                                        {{end}}
+                                    </div>
+                                    {{end}}
+                                </a>
+                                <div class="post-stats">
+                                    {{if $.IsLogged}}
+                                        <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
+                                            <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
+                                        </form>
+                                        <form method="POST" action="/posts/{{.ID}}/reactions/2" class="reaction-form">
+                                            <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
+                                        </form>
+                                    {{else}}
+                                        <span>{{.Likes}} 👍</span>
+                                        <span>{{.Dislikes}} 👎</span>
+                                    {{end}}
+                                    <span class="comment-count">{{.Comments}} 💬</span>
+                                </div>
+                            </div>
+                        {{else}}
+                            <p class="no-posts">No posts available</p>
+                        {{end}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Forum 01</p>
+        </div>
+    </footer>
+</body>
+</html>

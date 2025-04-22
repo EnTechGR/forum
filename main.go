@@ -4,41 +4,22 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"net/url"
-	"os"
 
-	"platform.zone01.gr/git/ychaniot/forum/database"
-	"platform.zone01.gr/git/ychaniot/forum/routes"
-	"platform.zone01.gr/git/ychaniot/forum/utils"
+	"platform.zone01.gr/git/ychaniot/forum/api/database"
+	"platform.zone01.gr/git/ychaniot/forum/api/routes"
+	"platform.zone01.gr/git/ychaniot/forum/config"
+	webroutes "platform.zone01.gr/git/ychaniot/forum/web/webRoutes"
 )
 
 func main() {
 	// Load environment variables from .env file
-	err := utils.LoadEnv(".env")
+	err := config.LoadEnv(".env")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// Fetch SERVER_URL from environment variable
-	serverUrl := os.Getenv("SERVER_URL")
-	if serverUrl == "" {
-		log.Fatal("SERVER_URL environment variable is not set")
-	}
-
-	// Parse the SERVER_URL to get the host
-	parsedUrl, err := url.Parse(serverUrl)
-	if err != nil {
-		log.Fatalf("Invalid SERVER_URL: %v", err)
-	}
-
-	// Ensure the host is correctly formatted (including port if necessary)
-	host := parsedUrl.Host
-	if host == "" {
-		// If the host part is empty, default to localhost:8080
-		fmt.Println("Revert to default")
-		host = "localhost:8080"
-
-	}
+	// Load configuration
+	config.LoadConfig()
 
 	// Initialize database
 	db, err := database.InitDB()
@@ -47,10 +28,21 @@ func main() {
 	}
 	defer db.Close()
 
-	// Setup routes
-	handler := routes.SetupRoutes(db)
+	// Start web server in a goroutine
+	go func() {
+		// Setup web routes
+		webHandler := webroutes.SetUpWebRoutes()
+		// Start the web server
+		webServerAddr := fmt.Sprintf("%s:%s", config.Config.WebServerHost, config.Config.WebServerPort)
+		fmt.Printf("Web server is running on %s\n", webServerAddr)
+		log.Fatal(http.ListenAndServe(webServerAddr, webHandler))
+	}()
 
-	// Start the server and log any fatal errors
-	fmt.Printf("Server is running on %s\n", host)
-	log.Fatal(http.ListenAndServe(host, handler))
+	// Setup routes
+	apiHandler := routes.SetupRoutes(db)
+
+	// Start the server using configuration
+	serverAddr := fmt.Sprintf("%s:%s", config.Config.ApiServerHost, config.Config.ApiServerPort)
+	fmt.Printf("Server is running on %s\n", serverAddr)
+	log.Fatal(http.ListenAndServe(serverAddr, apiHandler))
 }
