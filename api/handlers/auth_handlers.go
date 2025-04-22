@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"platform.zone01.gr/git/ychaniot/forum/api/errors"
+	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/api/services"
 	"platform.zone01.gr/git/ychaniot/forum/api/utils"
@@ -173,5 +174,26 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 		})
 
 		utils.RespondWithSuccess(w, http.StatusOK, nil)
+	}
+}
+
+// GetCurrentUser returns information about the currently authenticated user
+func GetCurrentUser(AuthService *services.AuthService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Allow only post method
+		if r.Method != http.MethodPost {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, errors.ErrNotAllowed.Error())
+			return
+		}
+
+		// The user will already be in the context thanks to the RequireAuth middleware
+		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, errors.ErrRequireAuth.Error())
+			return
+		}
+
+		// Return the user data
+		utils.RespondWithSuccess(w, http.StatusOK, user)
 	}
 }
