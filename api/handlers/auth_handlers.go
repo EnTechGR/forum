@@ -62,8 +62,31 @@ func RegisterUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
+		// Generate a CSRF token for the user
+		csrfToken := utils.GenerateCSRFToken()
+
+		// Set CSRF token cookie
+		http.SetCookie(w, &http.Cookie{
+			Name:     "csrf_token",
+			Value:    csrfToken,
+			Path:     "/",
+			HttpOnly: false, // Allow JavaScript access
+			Secure:   r.TLS != nil,
+			SameSite: http.SameSiteStrictMode,
+			MaxAge:   3600, // 1 hour
+		})
+
+		// Include the CSRF token in the response
+		responseUser := struct {
+			*models.User
+			CSRFToken string `json:"csrf_token"`
+		}{
+			User:      user,
+			CSRFToken: csrfToken,
+		}
+
 		// Return success response
-		utils.RespondWithSuccess(w, http.StatusCreated, user)
+		utils.RespondWithSuccess(w, http.StatusCreated, responseUser)
 	}
 }
 
@@ -129,10 +152,25 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 			SameSite: http.SameSiteStrictMode,
 		})
 
-		// Return JSON response
+		// Generate a CSRF token for the user session
+		csrfToken := utils.GenerateCSRFToken()
+
+		// Set CSRF token cookie
+		http.SetCookie(w, &http.Cookie{
+			Name:     "csrf_token",
+			Value:    csrfToken,
+			Path:     "/",
+			HttpOnly: false, // Allow JavaScript access
+			Secure:   r.TLS != nil,
+			SameSite: http.SameSiteStrictMode,
+			MaxAge:   3600, // 1 hour
+		})
+
+		// Return JSON response with CSRF token
 		response := models.LoginResponse{
 			User:      *user,
 			SessionID: session.SessionID,
+			CSRFToken: csrfToken, // Include CSRF token in response
 		}
 		utils.RespondWithSuccess(w, http.StatusOK, response)
 	}
@@ -163,13 +201,22 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
-		// Clear the cookie
+		// Clear the session cookie
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    "",
 			Path:     "/",
 			MaxAge:   -1,
 			HttpOnly: true,
+		})
+
+		// Clear the CSRF cookie
+		http.SetCookie(w, &http.Cookie{
+			Name:     "csrf_token",
+			Value:    "",
+			Path:     "/",
+			MaxAge:   -1,
+			HttpOnly: false,
 		})
 
 		utils.RespondWithSuccess(w, http.StatusOK, nil)

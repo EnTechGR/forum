@@ -31,6 +31,8 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	// Create middleware
 	authMiddleware := middleware.NewAuthMiddleware(authService)
 
+	// Middleware for csrf token
+	csrfMiddleware := middleware.NewCSRFMiddleware()
 	// Create router (using standard net/http for simplicity)
 	mux := http.NewServeMux()
 
@@ -76,12 +78,16 @@ func SetupRoutes(db *sql.DB) http.Handler {
 	getUserLikedPostsHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserLikedPosts(postService)))
 	mux.Handle("/api/user/liked-posts", getUserLikedPostsHandler)
 
-	//Enpoint to check if user is authenticated
+	// Enpoint to check if user is authenticated
 	authenticatedHandler := authMiddleware.RequireAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		utils.RespondWithSuccess(w, http.StatusOK, nil)
 	}))
 	mux.Handle("/api/auth/user", authenticatedHandler)
 
 	// Apply the Authenticate middleware to all routes
-	return authMiddleware.Authenticate(mux)
+	return csrfMiddleware.SetCSRFToken(
+		csrfMiddleware.ProtectAgainstCSRF(
+			authMiddleware.Authenticate(mux),
+		),
+	)
 }
