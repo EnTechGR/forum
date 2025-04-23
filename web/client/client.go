@@ -49,7 +49,9 @@ func (c *Client) MakeRequest(method, endpoint string, body interface{}, cookies 
 
 	// Add cookies if provided
 	for _, cookie := range cookies {
-		req.AddCookie(cookie)
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
 	}
 
 	// Send request

@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
-	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
 )
 
@@ -152,20 +151,4 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 		// Redirect to home page
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
-}
-
-// GetCurrentUser helper function that returns the authenticated user from the context
-func GetCurrentUser(r *http.Request) *models.User {
-	userValue := r.Context().Value("user")
-
-	if userValue == nil {
-		return nil
-	}
-
-	user, ok := userValue.(*models.User)
-	if !ok {
-		return nil
-	}
-
-	return user
 }

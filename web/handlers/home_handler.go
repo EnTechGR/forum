@@ -7,6 +7,7 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type HomePageData struct {
@@ -38,7 +39,7 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 			return
 		}
 
-		user := GetCurrentUser(r)
+		user := middleware.GetCurrentUser(r)
 
 		var data = HomePageData{
 			Categories: categories,

@@ -5,6 +5,7 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type SinglePostData struct {
@@ -30,7 +31,7 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		user := GetCurrentUser(r)
+		user := middleware.GetCurrentUser(r)
 
 		data := SinglePostData{
 			Post: *post,
@@ -70,7 +71,7 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 			return
 		}
 
-		user := GetCurrentUser(r)
+		user := middleware.GetCurrentUser(r)
 
 		data := struct {
 			Categories []models.Category
@@ -101,14 +102,16 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 				return
 			}
 
-			user := GetCurrentUser(r)
+			// Redirect to homepage if not user (This is in case somehow middleware is bypassed)
+			user := middleware.GetCurrentUser(r)
+			if user == nil {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+			}
 
 			data := struct {
 				Categories []models.Category
-				User       *models.User
 			}{
 				Categories: categories,
-				User:       user,
 			}
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)
