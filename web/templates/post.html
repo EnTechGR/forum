@@ -17,6 +17,8 @@
                     <a href="/create-post" class="nav-link">New Post</a>
                     <a href="/profile" class="nav-link">Profile</a>
                     <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                         <button type="submit" class="btn">Logout</button>
                     </form>
                 {{else}}
@@ -49,9 +51,13 @@
                 <div class="post-stats">
                     {{if .IsLogged}}
                         <form method="POST" action="/posts/{{.Post.ID}}/reactions/1" class="reaction-form">
+                            
+                            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                             <button type="submit" class="reaction-btn">{{.Post.Likes}} 👍</button>
                         </form>
                         <form method="POST" action="/posts/{{.Post.ID}}/reactions/2" class="reaction-form">
+                            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                             <button type="submit" class="reaction-btn">{{.Post.Dislikes}} 👎</button>
                         </form>
                     {{else}}
@@ -74,9 +80,13 @@
                             <div class="comment-reactions">
                                 {{if $.IsLogged}}
                                     <form method="POST" action="/comments/{{.ID}}/reactions/1" class="reaction-form">
+                                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                                         <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
                                     </form>
                                     <form method="POST" action="/comments/{{.ID}}/reactions/2" class="reaction-form">
+                                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                                         <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
                                     </form>
                                 {{else}}
@@ -94,6 +104,8 @@
                         <div class="comment-form">
                             <h4 class="comment-form-title">Add comment</h4>
                             <form method="POST" action="/posts/{{.Post.ID}}/comment" style="padding: 0; background: transparent; border: 0;">
+                                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                                 <div class="form-group">
                                     <textarea name="content" rows="3" required></textarea>
                                 </div>

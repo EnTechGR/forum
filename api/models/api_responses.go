@@ -4,10 +4,9 @@ import "time"
 
 // APIResponse is the standard response structure for all API endpoints
 type APIResponse struct {
-	Success   bool        `json:"success"`
-	Data      interface{} `json:"data,omitempty"`
-	Error     string      `json:"error,omitempty"`
-	CSRFToken string      `json:"csrf_token,omitempty"` // Optional CSRF token for responses that need to refresh it
+	Success bool        `json:"success"`
+	Data    interface{} `json:"data,omitempty"`
+	Error   string      `json:"error,omitempty"`
 }
 
 // LoginResponse is the data response after successful login

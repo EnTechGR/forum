@@ -64,17 +64,8 @@ func RegisterUser(AuthService *services.AuthService) http.HandlerFunc {
 
 		// Generate a CSRF token for the user
 		csrfToken := utils.GenerateCSRFToken()
-
 		// Set CSRF token cookie
-		http.SetCookie(w, &http.Cookie{
-			Name:     "csrf_token",
-			Value:    csrfToken,
-			Path:     "/",
-			HttpOnly: false, // Allow JavaScript access
-			Secure:   r.TLS != nil,
-			SameSite: http.SameSiteStrictMode,
-			MaxAge:   3600, // 1 hour
-		})
+		utils.SetCSRFCookie(w, r, csrfToken)
 
 		// Include the CSRF token in the response
 		responseUser := struct {
@@ -154,17 +145,9 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 
 		// Generate a CSRF token for the user session
 		csrfToken := utils.GenerateCSRFToken()
+		// Set CSRF token in the response
 
-		// Set CSRF token cookie
-		http.SetCookie(w, &http.Cookie{
-			Name:     "csrf_token",
-			Value:    csrfToken,
-			Path:     "/",
-			HttpOnly: false, // Allow JavaScript access
-			Secure:   r.TLS != nil,
-			SameSite: http.SameSiteStrictMode,
-			MaxAge:   3600, // 1 hour
-		})
+		utils.SetCSRFCookie(w, r, csrfToken)
 
 		// Return JSON response with CSRF token
 		response := models.LoginResponse{
@@ -211,13 +194,7 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 		})
 
 		// Clear the CSRF cookie
-		http.SetCookie(w, &http.Cookie{
-			Name:     "csrf_token",
-			Value:    "",
-			Path:     "/",
-			MaxAge:   -1,
-			HttpOnly: false,
-		})
+		utils.ClearCSRFCookie(w)
 
 		utils.RespondWithSuccess(w, http.StatusOK, nil)
 	}

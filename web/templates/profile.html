@@ -16,6 +16,8 @@
                 <a href="/create-post" class="nav-link">New Post</a>
                 <a href="/profile" class="nav-link active">Profile</a>
                 <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
                     <button type="submit" class="btn">Logout</button>
                 </form>
             </div>
@@ -26,9 +28,11 @@
         <div class="container">
             <div class="profile-tabs">
                 <form method="POST" action="/profile/my-posts" class="tab-form">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                     <button type="submit" class="tab-btn {{if eq .ViewType "posts"}}active{{end}}">My Posts</button>
                 </form>
                 <form method="POST" action="/profile/liked-posts" class="tab-form">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                     <button type="submit" class="tab-btn {{if eq .ViewType "liked"}}active{{end}}">Liked Posts</button>
                 </form>
             </div>
@@ -53,9 +57,11 @@
                             </a>
                             <div class="post-stats">
                                 <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
+                                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                                     <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
                                 </form>
                                 <form method="POST" action="/posts/{{.ID}}/reactions/2" class="reaction-form">
+                                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                                     <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
                                 </form>
                                 <span class="comment-count">{{.Comments}} 💬</span>

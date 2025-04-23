@@ -57,6 +57,7 @@ func GetCSRFCookie(r *http.Request) (string, error) {
 // ValidateCSRFToken checks if the provided token matches the expected token
 // Uses constant-time comparison to prevent timing attacks
 func ValidateCSRFToken(providedToken, expectedToken string) bool {
+	// Don't trim or modify tokens - compare them in their raw form
 	if providedToken == "" || expectedToken == "" {
 		return false
 	}
