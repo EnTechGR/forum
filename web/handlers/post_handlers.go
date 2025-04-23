@@ -5,7 +5,6 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
-	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type SinglePostData struct {
@@ -17,7 +16,7 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			// Render post form
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -27,11 +26,11 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 		// Use client to fetch post
 		post, err := postClient.GetPostByID(postID)
 		if err != nil {
-			http.Error(w, "Failed to fetch post: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to get post: "+err.Error())
 			return
 		}
 
-		user := middleware.GetCurrentUser(r)
+		user := GetCurrentUser(r)
 
 		data := SinglePostData{
 			Post: *post,
@@ -41,7 +40,7 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 		// Render the post template with the post data
 		err = Templates.ExecuteTemplate(w, "post.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 		}
 	}
 }
@@ -51,13 +50,13 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			// Render post form
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
 		categories, err := categoryClient.GetAllCategories()
 		if err != nil {
-			http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch categories: "+err.Error())
 			return
 		}
 
@@ -67,11 +66,11 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 		// Use client to fetch posts by category
 		posts, err := postClient.GetPostsByCategory(categoryID)
 		if err != nil {
-			http.Error(w, "Failed to fetch posts: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch posts: "+err.Error())
 			return
 		}
 
-		user := middleware.GetCurrentUser(r)
+		user := GetCurrentUser(r)
 
 		data := struct {
 			Categories []models.Category
@@ -85,7 +84,7 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 		}
 	}
 }
@@ -98,11 +97,11 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 			// Get all categories
 			categories, err := categoryClient.GetAllCategories()
 			if err != nil {
-				http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch categories: "+err.Error())
 				return
 			}
 
-			user := middleware.GetCurrentUser(r)
+			user := GetCurrentUser(r)
 
 			data := struct {
 				Categories []models.Category
@@ -114,7 +113,7 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)
 			if err != nil {
-				http.Error(w, "Failed to render template", http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 				return
 			}
 			return
@@ -123,7 +122,7 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
@@ -148,7 +147,7 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 			// Call the client to create the post
 			post, err := postClient.CreatePost(postRequest, sessionCookie)
 			if err != nil {
-				http.Error(w, "Failed to create post: "+err.Error(), http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to create post: "+err.Error())
 				return
 			}
 

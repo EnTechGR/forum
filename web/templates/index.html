@@ -49,7 +49,9 @@
 
                 <!-- Main Content - Posts -->
                 <div class="main-content">
+                {{if .User}}
                     <h2 class="navbar-brand"> Welcome, {{.User.Username}}</h2>
+                {{end}}
                     <h2 class="section-title">Latest Posts</h2>
                     <div class="posts-container">
                         {{range .Posts}}
@@ -77,8 +79,8 @@
                                             <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
                                         </form>
                                     {{else}}
-                                        <span>{{.Likes}} 👍</span>
-                                        <span>{{.Dislikes}} 👎</span>
+                                        <span class="comment-count">{{.Likes}} 👍</span>
+                                        <span class="comment-count">{{.Dislikes}} 👎</span>
                                     {{end}}
                                     <span class="comment-count">{{.Comments}} 💬</span>
                                 </div>

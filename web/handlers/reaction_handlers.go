@@ -12,7 +12,7 @@ func PostReactionHandler(ReactionClient *client.ReactionClient) http.HandlerFunc
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -28,14 +28,14 @@ func PostReactionHandler(ReactionClient *client.ReactionClient) http.HandlerFunc
 
 		// Validate post ID
 		if postID == "" {
-			http.Error(w, "Post ID is required", http.StatusBadRequest)
+			RenderErrorTemplate(w, http.StatusBadRequest, "Post ID is required")
 			return
 		}
 
 		// Validate and convert reaction type
 		reactionType, err := strconv.Atoi(reactionTypeStr)
 		if err != nil || (reactionType != 1 && reactionType != 2) {
-			http.Error(w, "Invalid reaction type", http.StatusBadRequest)
+			RenderErrorTemplate(w, http.StatusBadRequest, "Invalid reaction type")
 			return
 		}
 
@@ -49,7 +49,7 @@ func PostReactionHandler(ReactionClient *client.ReactionClient) http.HandlerFunc
 		// Toggle the reaction
 		err = ReactionClient.PostReaction(postID, reactionTypeStr, sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
@@ -63,7 +63,7 @@ func CommentReactionHandler(ReactionClient *client.ReactionClient) http.HandlerF
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -79,14 +79,14 @@ func CommentReactionHandler(ReactionClient *client.ReactionClient) http.HandlerF
 
 		// Validate comment ID
 		if commentID == "" {
-			http.Error(w, "Comment ID is required", http.StatusBadRequest)
+			RenderErrorTemplate(w, http.StatusBadRequest, "Comment ID is required")
 			return
 		}
 
 		// Validate and convert reaction type
 		reactionType, err := strconv.Atoi(reactionTypeStr)
 		if err != nil || (reactionType != 1 && reactionType != 2) {
-			http.Error(w, "Invalid reaction type", http.StatusBadRequest)
+			RenderErrorTemplate(w, http.StatusBadRequest, "Invalid reaction type")
 			return
 		}
 
@@ -100,7 +100,7 @@ func CommentReactionHandler(ReactionClient *client.ReactionClient) http.HandlerF
 		// Toggle the reaction
 		err = ReactionClient.CommentReaction(commentID, reactionTypeStr, sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 

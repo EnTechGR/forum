@@ -7,6 +7,7 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/handlers"
 )
 
 type AuthMiddleware struct {
@@ -66,26 +67,10 @@ func (m *AuthMiddleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user := r.Context().Value("user")
 		if user == nil {
-			http.Error(w, "You must be logged in to access this page", http.StatusUnauthorized)
+			handlers.RenderErrorTemplate(w, http.StatusUnauthorized, "You must be logged in to access this page")
 			//handlers.RenderErrorTemplate(w, http.StatusUnauthorized, "You must be logged in to access this page")
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
-}
-
-// GetCurrentUser returns the authenticated user from the context
-func GetCurrentUser(r *http.Request) *models.User {
-	userValue := r.Context().Value("user")
-
-	if userValue == nil {
-		return nil
-	}
-
-	user, ok := userValue.(*models.User)
-	if !ok {
-		return nil
-	}
-
-	return user
 }

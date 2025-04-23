@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"time"
 
+	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
+	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
 )
 
@@ -20,7 +22,7 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
@@ -52,13 +54,19 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 		}
 
 		// If not GET or POST, return method not allowed
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 	}
 }
 
 func Login(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
+
+			// check if a user is logged in
+			user := middleware.GetCurrentUser(r)
+			if user != nil {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+			}
 			// Render login form
 			Templates.ExecuteTemplate(w, "login.html", nil)
 			return
@@ -68,7 +76,7 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
@@ -104,7 +112,7 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 		}
 
 		// If not GET or POST, return method not allowed
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 	}
 }
 
@@ -112,7 +120,7 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -144,4 +152,20 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 		// Redirect to home page
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
+}
+
+// GetCurrentUser helper function that returns the authenticated user from the context
+func GetCurrentUser(r *http.Request) *models.User {
+	userValue := r.Context().Value("user")
+
+	if userValue == nil {
+		return nil
+	}
+
+	user, ok := userValue.(*models.User)
+	if !ok {
+		return nil
+	}
+
+	return user
 }

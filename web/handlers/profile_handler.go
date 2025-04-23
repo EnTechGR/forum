@@ -17,7 +17,7 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 		// Get cookie to check if user is logged in
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			RenderErrorTemplate(w, http.StatusUnauthorized, "You are not logged in")
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
@@ -25,7 +25,7 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 		// Since we will show first the user's posts by default, we will pass the user's posts to the template
 		posts, err := postClient.GetUserPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
@@ -39,7 +39,7 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
@@ -51,14 +51,14 @@ func GetUserPosts(postClient *client.PostClient) http.HandlerFunc {
 		// Get Cookie
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			http.Error(w, "You are not logged in", http.StatusUnauthorized)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
 		// Get posts from API using the client
 		posts, err := postClient.GetUserPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
@@ -72,7 +72,7 @@ func GetUserPosts(postClient *client.PostClient) http.HandlerFunc {
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
@@ -84,14 +84,14 @@ func GetLikedPosts(postClient *client.PostClient) http.HandlerFunc {
 		// Get Cookie
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			http.Error(w, "You are not logged in", http.StatusUnauthorized)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
 		// Get liked posts from API using the client
 		likedPosts, err := postClient.GetUserLikedPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
@@ -105,7 +105,7 @@ func GetLikedPosts(postClient *client.PostClient) http.HandlerFunc {
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}

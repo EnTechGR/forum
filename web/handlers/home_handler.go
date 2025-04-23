@@ -7,7 +7,6 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
-	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type HomePageData struct {
@@ -28,18 +27,18 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 		// Get categories from API using the client
 		categories, err := categoryClient.GetAllCategories()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
 		// Get posts from API using the client
 		posts, err := postClient.GetAllPosts()
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
-		user := middleware.GetCurrentUser(r)
+		user := GetCurrentUser(r)
 
 		var data = HomePageData{
 			Categories: categories,
@@ -49,7 +48,7 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
