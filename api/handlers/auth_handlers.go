@@ -125,35 +125,40 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
-		// Create a new session
 		session, err := AuthService.CreateSession(user.ID, r.RemoteAddr)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, errors.ErrSessionCreate.Error())
 			return
 		}
 
-		// Set the session cookie
+		// Set the session cookie properly
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    session.SessionID,
 			Path:     "/",
 			Expires:  session.ExpiresAt,
 			HttpOnly: true,
-			Secure:   r.TLS != nil, // Set Secure flag if TLS is enabled
+			Secure:   r.TLS != nil,
 			SameSite: http.SameSiteStrictMode,
 		})
 
-		// Generate a CSRF token for the user session
+		// Generate and set CSRF token cookie separately
 		csrfToken := utils.GenerateCSRFToken()
-		// Set CSRF token in the response
+		http.SetCookie(w, &http.Cookie{
+			Name:     "csrf_token",
+			Value:    csrfToken,
+			Path:     "/",
+			MaxAge:   3600, // 1 hour
+			HttpOnly: false,
+			Secure:   r.TLS != nil,
+			SameSite: http.SameSiteStrictMode,
+		})
 
-		utils.SetCSRFCookie(w, r, csrfToken)
-
-		// Return JSON response with CSRF token
+		// Return JSON response
 		response := models.LoginResponse{
 			User:      *user,
 			SessionID: session.SessionID,
-			CSRFToken: csrfToken, // Include CSRF token in response
+			CSRFToken: csrfToken,
 		}
 		utils.RespondWithSuccess(w, http.StatusOK, response)
 	}

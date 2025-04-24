@@ -8,8 +8,9 @@ import (
 )
 
 type SinglePostData struct {
-	Post     models.SinglePostResponse
-	IsLogged bool
+	Post      models.SinglePostResponse
+	IsLogged  bool
+	CSRFToken string // Added CSRF token
 }
 
 func GetPost(postClient *client.PostClient) http.HandlerFunc {
@@ -32,9 +33,16 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 
 		isLoggedIn := r.Context().Value("isLogged").(bool)
 
+		// Get CSRF token from context
+		var csrfToken string
+		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
 		data := SinglePostData{
-			Post:     *post,
-			IsLogged: isLoggedIn,
+			Post:      *post,
+			IsLogged:  isLoggedIn,
+			CSRFToken: csrfToken,
 		}
 
 		// Render the post template with the post data
@@ -72,14 +80,22 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 
 		isLoggedIn := r.Context().Value("isLogged").(bool)
 
+		// Get CSRF token from context
+		var csrfToken string
+		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
 		data := struct {
 			Categories []models.Category
 			Posts      []models.PostResponse
 			IsLogged   bool
+			CSRFToken  string
 		}{
 			Categories: categories,
 			Posts:      posts,
 			IsLogged:   isLoggedIn,
+			CSRFToken:  csrfToken,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
@@ -93,7 +109,6 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
-
 			// Get all categories
 			categories, err := categoryClient.GetAllCategories()
 			if err != nil {
@@ -103,12 +118,20 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 
 			isLoggedIn := r.Context().Value("isLogged").(bool)
 
+			// Get CSRF token from context
+			var csrfToken string
+			if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+				csrfToken = tokenVal.(string)
+			}
+
 			data := struct {
 				Categories []models.Category
 				IsLogged   bool
+				CSRFToken  string
 			}{
 				Categories: categories,
 				IsLogged:   isLoggedIn,
+				CSRFToken:  csrfToken,
 			}
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)
@@ -127,7 +150,8 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 			}
 
 			content := r.FormValue("content")
-			categoryNames := r.Form["categories"] // This will get multiple selected values
+			categoryNames := r.Form["categories"]  // This will get multiple selected values
+			csrfToken := r.FormValue("csrf_token") // Get CSRF token from form
 
 			// Validate form data
 			if content == "" || len(categoryNames) == 0 {
@@ -144,8 +168,8 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 			// Get session cookie for authentication (if present)
 			sessionCookie, _ := r.Cookie("session_id")
 
-			// Call the client to create the post
-			post, err := postClient.CreatePost(postRequest, sessionCookie)
+			// Call the client to create the post with CSRF token
+			post, err := postClient.CreatePost(postRequest, sessionCookie, csrfToken)
 			if err != nil {
 				http.Error(w, "Failed to create post: "+err.Error(), http.StatusInternalServerError)
 				return

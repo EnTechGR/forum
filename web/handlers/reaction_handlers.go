@@ -26,6 +26,9 @@ func PostReactionHandler(ReactionClient *client.ReactionClient) http.HandlerFunc
 		postID := r.PathValue("post_id")
 		reactionTypeStr := r.PathValue("reaction_type")
 
+		// Get CSRF token from form
+		csrfToken := r.FormValue("csrf_token")
+
 		// Validate post ID
 		if postID == "" {
 			http.Error(w, "Post ID is required", http.StatusBadRequest)
@@ -46,8 +49,8 @@ func PostReactionHandler(ReactionClient *client.ReactionClient) http.HandlerFunc
 			return
 		}
 
-		// Toggle the reaction
-		err = ReactionClient.PostReaction(postID, reactionTypeStr, sessionCookie)
+		// Toggle the reaction with CSRF token
+		err = ReactionClient.PostReaction(postID, reactionTypeStr, sessionCookie, csrfToken)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -77,6 +80,9 @@ func CommentReactionHandler(ReactionClient *client.ReactionClient) http.HandlerF
 		commentID := r.PathValue("comment_id")
 		reactionTypeStr := r.PathValue("reaction_type")
 
+		// Get CSRF token from form
+		csrfToken := r.FormValue("csrf_token")
+
 		// Validate comment ID
 		if commentID == "" {
 			http.Error(w, "Comment ID is required", http.StatusBadRequest)
@@ -97,8 +103,8 @@ func CommentReactionHandler(ReactionClient *client.ReactionClient) http.HandlerF
 			return
 		}
 
-		// Toggle the reaction
-		err = ReactionClient.CommentReaction(commentID, reactionTypeStr, sessionCookie)
+		// Toggle the reaction with CSRF token
+		err = ReactionClient.CommentReaction(commentID, reactionTypeStr, sessionCookie, csrfToken)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return

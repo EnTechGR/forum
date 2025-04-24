@@ -17,10 +17,20 @@ func NewReactionClient() *ReactionClient {
 }
 
 // PostReaction adds a reaction to a post
-func (c *ReactionClient) PostReaction(postID, reactionType string, sessionCookie *http.Cookie) error {
+func (c *ReactionClient) PostReaction(postID, reactionType string, sessionCookie *http.Cookie, csrfToken string) error {
+	// Create headers with CSRF token
+	headers := map[string]string{
+		"X-CSRF-Token": csrfToken,
+	}
 
-	// Make API request
-	resp, err := c.Client.MakeRequest("POST", "/posts/"+postID+"/reactions/"+reactionType, nil, []*http.Cookie{sessionCookie})
+	// Make API request with CSRF token
+	resp, err := c.Client.MakeRequestWithHeaders(
+		"POST",
+		"/posts/"+postID+"/reactions/"+reactionType,
+		nil,
+		[]*http.Cookie{sessionCookie},
+		headers,
+	)
 	if err != nil {
 		return err
 	}
@@ -34,9 +44,20 @@ func (c *ReactionClient) PostReaction(postID, reactionType string, sessionCookie
 }
 
 // CommentReaction adds a reaction to a comment
-func (c *ReactionClient) CommentReaction(commentID, reactionType string, sessionCookie *http.Cookie) error {
-	// Make API request
-	resp, err := c.Client.MakeRequest("POST", "/comments/"+commentID+"/reactions/"+reactionType, nil, []*http.Cookie{sessionCookie})
+func (c *ReactionClient) CommentReaction(commentID, reactionType string, sessionCookie *http.Cookie, csrfToken string) error {
+	// Create headers with CSRF token
+	headers := map[string]string{
+		"X-CSRF-Token": csrfToken,
+	}
+
+	// Make API request with CSRF token
+	resp, err := c.Client.MakeRequestWithHeaders(
+		"POST",
+		"/comments/"+commentID+"/reactions/"+reactionType,
+		nil,
+		[]*http.Cookie{sessionCookie},
+		headers,
+	)
 	if err != nil {
 		return err
 	}

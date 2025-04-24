@@ -1,4 +1,3 @@
-// web/handlers/home_handler.go
 package handlers
 
 import (
@@ -13,6 +12,7 @@ type HomePageData struct {
 	Categories []models.Category
 	Posts      []models.PostResponse
 	IsLogged   bool
+	CSRFToken  string // Added CSRF token
 }
 
 var Templates = template.Must(template.ParseGlob("web/templates/*.html"))
@@ -40,10 +40,17 @@ func HomePage(categoryClient *client.CategoryClient, postClient *client.PostClie
 
 		isLoggedIn := r.Context().Value("isLogged").(bool)
 
-		var data = HomePageData{
+		// Get CSRF token from context
+		var csrfToken string
+		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
+		data := HomePageData{
 			Categories: categories,
 			Posts:      posts,
 			IsLogged:   isLoggedIn,
+			CSRFToken:  csrfToken,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)

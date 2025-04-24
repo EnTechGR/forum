@@ -1,9 +1,6 @@
 // web/static/js/csrf.js
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Get all forms that don't use GET method
-    const forms = document.querySelectorAll('form:not([method="get"])');
-    
     // Function to get CSRF token from cookies
     function getCSRFToken() {
         const name = 'csrf_token=';
@@ -19,44 +16,43 @@ document.addEventListener('DOMContentLoaded', function() {
         return '';
     }
     
-    // Add CSRF token to all forms
-    function updateFormsWithToken() {
-        const token = getCSRFToken();
-        if (!token) return;
-        
-        const csrfInputs = document.querySelectorAll('input[name="csrf_token"]');
-        csrfInputs.forEach(function(input) {
-            input.value = token;
-        });
-    }
+    // Get all forms that don't use GET method
+    const forms = document.querySelectorAll('form:not([method="get"])');
     
-    // Initial update of all forms
-    updateFormsWithToken();
-    
-    // For any forms created dynamically after page load
-    // Use a MutationObserver to detect new forms
-    const observer = new MutationObserver(function(mutations) {
-        let shouldUpdate = false;
+    // Add CSRF token to all forms if it's not already present
+    forms.forEach(function(form) {
+        let hasToken = false;
+        const inputs = form.querySelectorAll('input');
         
-        mutations.forEach(function(mutation) {
-            if (mutation.addedNodes && mutation.addedNodes.length > 0) {
-                // Check if any added nodes are forms or contain forms
-                for (let i = 0; i < mutation.addedNodes.length; i++) {
-                    const node = mutation.addedNodes[i];
-                    if (node.nodeName === 'FORM' || 
-                        (node.nodeType === 1 && node.querySelector('form'))) {
-                        shouldUpdate = true;
-                        break;
-                    }
-                }
+        inputs.forEach(function(input) {
+            if (input.name === 'csrf_token') {
+                hasToken = true;
+                // Update token value in case it's stale
+                input.value = getCSRFToken();
             }
         });
         
-        if (shouldUpdate) {
-            updateFormsWithToken();
+        // If no token input exists, add one
+        if (!hasToken) {
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = 'csrf_token';
+            tokenInput.value = getCSRFToken();
+            form.appendChild(tokenInput);
         }
     });
     
-    // Start observing the document body for DOM changes
-    observer.observe(document.body, { childList: true, subtree: true });
+    // Add CSRF token to AJAX requests
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options) {
+        options = options || {};
+        options.headers = options.headers || {};
+        
+        // Only add token for non-GET requests
+        if (options.method && options.method !== 'GET') {
+            options.headers['X-CSRF-Token'] = getCSRFToken();
+        }
+        
+        return originalFetch(url, options);
+    };
 });

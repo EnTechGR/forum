@@ -21,20 +21,27 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		// Get posts from API using the client
-		// Since we will show first the user's posts by default, we will pass the user's posts to the template
-		posts, err := postClient.GetUserPosts(sessionCookie)
+		// Get CSRF token from context
+		var csrfToken string
+		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
+		// Get posts from API using the client with CSRF token
+		posts, err := postClient.GetUserPosts(sessionCookie, csrfToken)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		var data = struct {
-			Posts    []models.PostResponse
-			ViewType string
+		data := struct {
+			Posts     []models.PostResponse
+			ViewType  string
+			CSRFToken string
 		}{
-			Posts:    posts,
-			ViewType: "posts", // Default view is "posts"
+			Posts:     posts,
+			ViewType:  "posts", // Default view is "posts"
+			CSRFToken: csrfToken,
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
@@ -55,19 +62,29 @@ func GetUserPosts(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		// Get posts from API using the client
-		posts, err := postClient.GetUserPosts(sessionCookie)
+		// Get CSRF token from form or context
+		var csrfToken string
+		if r.Method == http.MethodPost {
+			csrfToken = r.FormValue("csrf_token")
+		} else if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
+		// Get posts from API using the client with CSRF token
+		posts, err := postClient.GetUserPosts(sessionCookie, csrfToken)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		var data = struct {
-			Posts    []models.PostResponse
-			ViewType string
+		data := struct {
+			Posts     []models.PostResponse
+			ViewType  string
+			CSRFToken string
 		}{
-			Posts:    posts,
-			ViewType: "posts",
+			Posts:     posts,
+			ViewType:  "posts",
+			CSRFToken: csrfToken,
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
@@ -88,19 +105,29 @@ func GetLikedPosts(postClient *client.PostClient) http.HandlerFunc {
 			return
 		}
 
-		// Get liked posts from API using the client
-		likedPosts, err := postClient.GetUserLikedPosts(sessionCookie)
+		// Get CSRF token from form or context
+		var csrfToken string
+		if r.Method == http.MethodPost {
+			csrfToken = r.FormValue("csrf_token")
+		} else if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
+			csrfToken = tokenVal.(string)
+		}
+
+		// Get liked posts from API using the client with CSRF token
+		likedPosts, err := postClient.GetUserLikedPosts(sessionCookie, csrfToken)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		var data = struct {
-			Posts    []models.PostResponse
-			ViewType string
+		data := struct {
+			Posts     []models.PostResponse
+			ViewType  string
+			CSRFToken string
 		}{
-			Posts:    likedPosts,
-			ViewType: "liked",
+			Posts:     likedPosts,
+			ViewType:  "liked",
+			CSRFToken: csrfToken,
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)

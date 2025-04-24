@@ -19,14 +19,25 @@ func NewCommentClient() *CommentClient {
 }
 
 // CreateComment creates a new comment
-func (c *CommentClient) CreateComment(content, postID string, sessionCookie *http.Cookie) error {
+func (c *CommentClient) CreateComment(content, postID string, sessionCookie *http.Cookie, csrfToken string) error {
 	// Create comment request
 	commentReq := models.CreateCommentRequest{
 		Content: content,
 	}
 
-	// Make API request
-	resp, err := c.Client.MakeRequest("POST", "/posts/"+postID+"/comment", commentReq, []*http.Cookie{sessionCookie})
+	// Create headers with CSRF token
+	headers := map[string]string{
+		"X-CSRF-Token": csrfToken,
+	}
+
+	// Make API request with CSRF token
+	resp, err := c.Client.MakeRequestWithHeaders(
+		"POST",
+		"/posts/"+postID+"/comment",
+		commentReq,
+		[]*http.Cookie{sessionCookie},
+		headers,
+	)
 	if err != nil {
 		return err
 	}

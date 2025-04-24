@@ -56,5 +56,10 @@ func SetUpWebRoutes() http.Handler {
 	commentReaction := authMiddleware.RequireAuth(handlers.CommentReactionHandler(reactionClient))
 	mux.HandleFunc("/comments/{comment_id}/reactions/{reaction_type}", commentReaction)
 
-	return authMiddleware.Authenticate(mux)
+	// Wrap all routes with middleware:
+	// 1. First apply authentication to detect logged-in status
+	// 2. Then apply CSRF protection
+	return authMiddleware.Authenticate(
+		authMiddleware.CSRFMiddleware(mux),
+	)
 }

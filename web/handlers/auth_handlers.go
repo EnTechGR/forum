@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -11,8 +12,14 @@ import (
 func Register(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
-			// Render register form
-			Templates.ExecuteTemplate(w, "register.html", nil)
+			// Get CSRF token from cookie (if exists)
+			csrfToken := authClient.GetCSRFToken(r)
+
+			// Render register form with CSRF token
+			data := map[string]interface{}{
+				"CSRFToken": csrfToken,
+			}
+			Templates.ExecuteTemplate(w, "register.html", data)
 			return
 		}
 
@@ -39,12 +46,23 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 				return
 			}
 
-			// Call the client to register
-			err := authClient.Register(username, email, password)
+			// Call the client to register, receiving CSRF token
+			regResp, err := authClient.Register(username, email, password)
 			if err != nil {
 				http.Error(w, "Registration failed: "+err.Error(), http.StatusBadRequest)
 				return
 			}
+
+			// Set CSRF token cookie
+			http.SetCookie(w, &http.Cookie{
+				Name:     "csrf_token",
+				Value:    regResp.CSRFToken,
+				Path:     "/",
+				Expires:  time.Now().Add(24 * time.Hour),
+				HttpOnly: false, // Allow JavaScript access
+				Secure:   r.TLS != nil,
+				SameSite: http.SameSiteStrictMode,
+			})
 
 			// Redirect to login page
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
@@ -59,8 +77,14 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 func Login(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
-			// Render login form
-			Templates.ExecuteTemplate(w, "login.html", nil)
+			// Get CSRF token from cookie (if exists)
+			csrfToken := authClient.GetCSRFToken(r)
+
+			// Render login form with CSRF token
+			data := map[string]interface{}{
+				"CSRFToken": csrfToken,
+			}
+			Templates.ExecuteTemplate(w, "login.html", data)
 			return
 		}
 
@@ -81,21 +105,36 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 				return
 			}
 
-			// Call the client to login
-			sessionID, err := authClient.Login(email, password)
+			loginResp, err := authClient.Login(email, password)
 			if err != nil {
 				http.Error(w, "Login failed: "+err.Error(), http.StatusUnauthorized)
 				return
 			}
 
+			// Debug information
+			fmt.Printf("Setting cookies - Session ID: %s, CSRF Token: %s\n",
+				loginResp.SessionID, loginResp.CSRFToken)
+
 			// Set the session cookie
 			http.SetCookie(w, &http.Cookie{
 				Name:     "session_id",
-				Value:    sessionID,
+				Value:    loginResp.SessionID,
 				Path:     "/",
 				Expires:  time.Now().Add(24 * time.Hour),
 				HttpOnly: true,
-				Secure:   false,
+				Secure:   r.TLS != nil,
+				SameSite: http.SameSiteStrictMode,
+			})
+
+			// Set the CSRF token cookie
+			http.SetCookie(w, &http.Cookie{
+				Name:     "csrf_token",
+				Value:    loginResp.CSRFToken,
+				Path:     "/",
+				Expires:  time.Now().Add(24 * time.Hour),
+				HttpOnly: false, // Allow JavaScript access
+				Secure:   r.TLS != nil,
+				SameSite: http.SameSiteStrictMode,
 			})
 
 			// Redirect to home page
@@ -124,21 +163,33 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 			return
 		}
 
-		// Call the client to logout
-		err = authClient.Logout(sessionCookie)
+		// Get CSRF token from cookie
+		csrfToken := authClient.GetCSRFToken(r)
+
+		// Call the client to logout with CSRF token
+		err = authClient.Logout(sessionCookie, csrfToken)
 		if err != nil {
 			// Even if API logout fails, continue with local logout
 			// But log the error
 			log.Printf("API logout failed: %v", err)
 		}
 
-		// Always clear the cookie on the web server
+		// Clear the session cookie
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    "",
 			Path:     "/",
 			MaxAge:   -1,
 			HttpOnly: true,
+		})
+
+		// Clear the CSRF token cookie
+		http.SetCookie(w, &http.Cookie{
+			Name:     "csrf_token",
+			Value:    "",
+			Path:     "/",
+			MaxAge:   -1,
+			HttpOnly: false,
 		})
 
 		// Redirect to home page
