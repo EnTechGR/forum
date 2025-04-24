@@ -5,19 +5,19 @@ import (
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
+	"platform.zone01.gr/git/ychaniot/forum/web/middleware"
 )
 
 type SinglePostData struct {
-	Post      models.SinglePostResponse
-	IsLogged  bool
-	CSRFToken string // Added CSRF token
+	Post models.SinglePostResponse
+	User *models.User
 }
 
 func GetPost(postClient *client.PostClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			// Render post form
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -27,28 +27,21 @@ func GetPost(postClient *client.PostClient) http.HandlerFunc {
 		// Use client to fetch post
 		post, err := postClient.GetPostByID(postID)
 		if err != nil {
-			http.Error(w, "Failed to fetch post: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to get post: "+err.Error())
 			return
 		}
 
-		isLoggedIn := r.Context().Value("isLogged").(bool)
-
-		// Get CSRF token from context
-		var csrfToken string
-		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-			csrfToken = tokenVal.(string)
-		}
+		user := middleware.GetCurrentUser(r)
 
 		data := SinglePostData{
-			Post:      *post,
-			IsLogged:  isLoggedIn,
-			CSRFToken: csrfToken,
+			Post: *post,
+			User: user,
 		}
 
 		// Render the post template with the post data
 		err = Templates.ExecuteTemplate(w, "post.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 		}
 	}
 }
@@ -58,13 +51,13 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			// Render post form
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
 		categories, err := categoryClient.GetAllCategories()
 		if err != nil {
-			http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch categories: "+err.Error())
 			return
 		}
 
@@ -74,33 +67,25 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 		// Use client to fetch posts by category
 		posts, err := postClient.GetPostsByCategory(categoryID)
 		if err != nil {
-			http.Error(w, "Failed to fetch posts: "+err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch posts: "+err.Error())
 			return
 		}
 
-		isLoggedIn := r.Context().Value("isLogged").(bool)
-
-		// Get CSRF token from context
-		var csrfToken string
-		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-			csrfToken = tokenVal.(string)
-		}
+		user := middleware.GetCurrentUser(r)
 
 		data := struct {
 			Categories []models.Category
 			Posts      []models.PostResponse
-			IsLogged   bool
-			CSRFToken  string
+			User       *models.User
 		}{
 			Categories: categories,
 			Posts:      posts,
-			IsLogged:   isLoggedIn,
-			CSRFToken:  csrfToken,
+			User:       user,
 		}
 
 		err = Templates.ExecuteTemplate(w, "index.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 		}
 	}
 }
@@ -109,34 +94,29 @@ func GetPostByCategory(postClient *client.PostClient, categoryClient *client.Cat
 func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
+
 			// Get all categories
 			categories, err := categoryClient.GetAllCategories()
 			if err != nil {
-				http.Error(w, "Failed to fetch categories: "+err.Error(), http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to fetch categories: "+err.Error())
 				return
 			}
 
-			isLoggedIn := r.Context().Value("isLogged").(bool)
-
-			// Get CSRF token from context
-			var csrfToken string
-			if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-				csrfToken = tokenVal.(string)
+			// Redirect to homepage if not user (This is in case somehow middleware is bypassed)
+			user := middleware.GetCurrentUser(r)
+			if user == nil {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
 			}
 
 			data := struct {
 				Categories []models.Category
-				IsLogged   bool
-				CSRFToken  string
 			}{
 				Categories: categories,
-				IsLogged:   isLoggedIn,
-				CSRFToken:  csrfToken,
 			}
 
 			err = Templates.ExecuteTemplate(w, "create_post.html", data)
 			if err != nil {
-				http.Error(w, "Failed to render template", http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 				return
 			}
 			return
@@ -145,13 +125,12 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
 			content := r.FormValue("content")
-			categoryNames := r.Form["categories"]  // This will get multiple selected values
-			csrfToken := r.FormValue("csrf_token") // Get CSRF token from form
+			categoryNames := r.Form["categories"] // This will get multiple selected values
 
 			// Validate form data
 			if content == "" || len(categoryNames) == 0 {
@@ -168,10 +147,10 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 			// Get session cookie for authentication (if present)
 			sessionCookie, _ := r.Cookie("session_id")
 
-			// Call the client to create the post with CSRF token
-			post, err := postClient.CreatePost(postRequest, sessionCookie, csrfToken)
+			// Call the client to create the post
+			post, err := postClient.CreatePost(postRequest, sessionCookie)
 			if err != nil {
-				http.Error(w, "Failed to create post: "+err.Error(), http.StatusInternalServerError)
+				RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to create post: "+err.Error())
 				return
 			}
 

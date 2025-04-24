@@ -16,8 +16,6 @@
                 <a href="/create-post" class="nav-link active">New Post</a>
                 <a href="/profile" class="nav-link">Profile</a>
                 <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                     <button type="submit" class="btn">Logout</button>
                 </form>
             </div>
@@ -30,8 +28,6 @@
                 <h2 class="create-post-title">Create Post</h2>
                 
                 <form method="POST" action="/create-post" class="create-post-form">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                     <div class="form-group">
                         <label for="content">Your post</label>
                         <textarea id="content" name="content" rows="6" placeholder="What's on your mind?" required></textarea>
@@ -64,7 +60,5 @@
             <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
-    <script src="/static/js/csrf.js"></script>
-
 </body>
 </html>

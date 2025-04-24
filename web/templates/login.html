@@ -24,8 +24,6 @@
                 <h2 class="auth-title">Login</h2>
                 
                 <form method="POST" action="/login">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                     <div class="form-group">
                         <label for="email">Email</label>
                         <input type="email" id="email" name="email" required>
@@ -53,7 +51,5 @@
             <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
-    <script src="/static/js/csrf.js"></script>
-
 </body>
 </html>

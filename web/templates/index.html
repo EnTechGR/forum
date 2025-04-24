@@ -12,12 +12,10 @@
         <div class="container navbar-container">
             <a href="/" class="navbar-brand">Forum 01</a>
             <div class="navbar-nav">
-                {{if .IsLogged}}
+                {{if .User}}
                     <a href="/create-post" class="nav-link">New Post</a>
                     <a href="/profile" class="nav-link">Profile</a>
                     <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
-                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                         <button type="submit" class="btn">Logout</button>
                     </form>
                 {{else}}
@@ -51,6 +49,9 @@
 
                 <!-- Main Content - Posts -->
                 <div class="main-content">
+                {{if .User}}
+                    <h2 class="navbar-brand"> Welcome, {{.User.Username}}</h2>
+                {{end}}
                     <h2 class="section-title">Latest Posts</h2>
                     <div class="posts-container">
                         {{range .Posts}}
@@ -70,20 +71,16 @@
                                     {{end}}
                                 </a>
                                 <div class="post-stats">
-                                    {{if $.IsLogged}}
+                                    {{if $.User}}
                                         <form method="POST" action="/posts/{{.ID}}/reactions/1" class="reaction-form">
-                                            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                                             <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
                                         </form>
                                         <form method="POST" action="/posts/{{.ID}}/reactions/2" class="reaction-form">
-                                            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-
                                             <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
                                         </form>
                                     {{else}}
-                                        <span>{{.Likes}} 👍</span>
-                                        <span>{{.Dislikes}} 👎</span>
+                                        <span class="comment-count">{{.Likes}} 👍</span>
+                                        <span class="comment-count">{{.Dislikes}} 👎</span>
                                     {{end}}
                                     <span class="comment-count">{{.Comments}} 💬</span>
                                 </div>
@@ -102,7 +99,5 @@
             <p>&copy; 2025 Forum 01</p>
         </div>
     </footer>
-    <script src="/static/js/csrf.js"></script>
-
 </body>
 </html>

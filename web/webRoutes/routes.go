@@ -32,34 +32,29 @@ func SetUpWebRoutes() http.Handler {
 	mux.HandleFunc("/categories/{category_id}/posts", handlers.GetPostByCategory(postClient, categoryClient))
 
 	// protected routes
-	logoutHandler := authMiddleware.RequireAuth(handlers.Logout(authClient))
-	mux.HandleFunc("/logout", logoutHandler)
+	logoutHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.Logout(authClient)))
+	mux.Handle("/logout", logoutHandler)
 
-	createPostHandler := authMiddleware.RequireAuth(handlers.CreatePost(postClient, categoryClient))
-	mux.HandleFunc("/create-post", createPostHandler)
+	createPostHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreatePost(postClient, categoryClient)))
+	mux.Handle("/create-post", createPostHandler)
 
-	createCommentHandler := authMiddleware.RequireAuth(handlers.CreateComment(commentClient))
-	mux.HandleFunc("/posts/{post_id}/comment", createCommentHandler)
+	createCommentHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CreateComment(commentClient)))
+	mux.Handle("/posts/{post_id}/comment", createCommentHandler)
 
-	profileHandler := authMiddleware.RequireAuth(handlers.ProfilePage(postClient))
-	mux.HandleFunc("/profile", profileHandler)
+	profileHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.ProfilePage(postClient)))
+	mux.Handle("/profile", profileHandler)
 
-	userPostsHandler := authMiddleware.RequireAuth(handlers.GetUserPosts(postClient))
-	mux.HandleFunc("/profile/my-posts", userPostsHandler)
+	userPostsHandler := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetUserPosts(postClient)))
+	mux.Handle("/profile/my-posts", userPostsHandler)
 
-	userLikedPosts := authMiddleware.RequireAuth(handlers.GetLikedPosts(postClient))
-	mux.HandleFunc("/profile/liked-posts", userLikedPosts)
+	userLikedPosts := authMiddleware.RequireAuth(http.HandlerFunc(handlers.GetLikedPosts(postClient)))
+	mux.Handle("/profile/liked-posts", userLikedPosts)
 
-	postReaction := authMiddleware.RequireAuth(handlers.PostReactionHandler(reactionClient))
-	mux.HandleFunc("/posts/{post_id}/reactions/{reaction_type}", postReaction)
+	postReaction := authMiddleware.RequireAuth(http.HandlerFunc(handlers.PostReactionHandler(reactionClient)))
+	mux.Handle("/posts/{post_id}/reactions/{reaction_type}", postReaction)
 
-	commentReaction := authMiddleware.RequireAuth(handlers.CommentReactionHandler(reactionClient))
-	mux.HandleFunc("/comments/{comment_id}/reactions/{reaction_type}", commentReaction)
+	commentReaction := authMiddleware.RequireAuth(http.HandlerFunc(handlers.CommentReactionHandler(reactionClient)))
+	mux.Handle("/comments/{comment_id}/reactions/{reaction_type}", commentReaction)
 
-	// Wrap all routes with middleware:
-	// 1. First apply authentication to detect logged-in status
-	// 2. Then apply CSRF protection
-	return authMiddleware.Authenticate(
-		authMiddleware.CSRFMiddleware(mux),
-	)
+	return authMiddleware.Authenticate(mux)
 }

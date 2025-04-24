@@ -24,7 +24,6 @@ func CreateComment(commentClient *client.CommentClient) http.HandlerFunc {
 		}
 
 		content := r.FormValue("content")
-		csrfToken := r.FormValue("csrf_token") // Get CSRF token from form
 
 		// Create comment request
 		commentReq := models.CreateCommentRequest{
@@ -38,8 +37,8 @@ func CreateComment(commentClient *client.CommentClient) http.HandlerFunc {
 			return
 		}
 
-		// Make API request to create comment with CSRF token
-		err = commentClient.CreateComment(commentReq.Content, postID, sessionCookie, csrfToken)
+		// Make API request to create comment
+		err = commentClient.CreateComment(commentReq.Content, postID, sessionCookie)
 		if err != nil {
 			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to create comment: "+err.Error())
 			return

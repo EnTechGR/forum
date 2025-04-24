@@ -2,7 +2,7 @@ package models
 
 import "time"
 
-// APIResponse is the standard response structure for all API endpoints
+// Standard api response
 type APIResponse struct {
 	Success bool        `json:"success"`
 	Data    interface{} `json:"data,omitempty"`
@@ -13,13 +13,6 @@ type APIResponse struct {
 type LoginResponse struct {
 	User      User   `json:"user"`
 	SessionID string `json:"session_id"`
-	CSRFToken string `json:"csrf_token"` // Added CSRF token field
-}
-
-// RegisterResponse is the data response after successful registration
-type RegisterResponse struct {
-	User      User   `json:"user"`
-	CSRFToken string `json:"csrf_token"`
 }
 
 // PostResponse is what users should see when they get a post

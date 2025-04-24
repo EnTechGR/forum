@@ -3,7 +3,6 @@ package client
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
@@ -22,7 +21,7 @@ func NewAuthClient() *AuthClient {
 }
 
 // Login sends a login request to the API
-func (c *AuthClient) Login(email, password string) (*models.LoginResponse, error) {
+func (c *AuthClient) Login(email, password string) (string, error) {
 	// Create login request
 	loginReq := models.UserLogin{
 		Email:    email,
@@ -32,33 +31,34 @@ func (c *AuthClient) Login(email, password string) (*models.LoginResponse, error
 	// Make API request
 	resp, err := c.Client.MakeRequest("POST", "/auth/login", loginReq, nil)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	// Check if login was successful
 	if !resp.Success {
-		return nil, errors.New(resp.Error)
+		return "", errors.New(resp.Error)
 	}
 
-	// Extract login response with session ID and CSRF token
-	var loginResp models.LoginResponse
+	// Extract session ID
+	var loginResp struct {
+		SessionID string `json:"session_id"`
+	}
+
+	// Convert the data to proper structure
 	respData, err := json.Marshal(resp.Data)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
 	if err := json.Unmarshal(respData, &loginResp); err != nil {
-		return nil, err
+		return "", err
 	}
 
-	// Print response for debugging
-	fmt.Printf("Login response: %+v\n", loginResp)
-
-	return &loginResp, nil
+	return loginResp.SessionID, nil
 }
 
 // Register sends a registration request to the API
-func (c *AuthClient) Register(username, email, password string) (*models.RegisterResponse, error) {
+func (c *AuthClient) Register(username, email, password string) error {
 	// Create registration request
 	regReq := models.UserRegistration{
 		Username: username,
@@ -69,39 +69,21 @@ func (c *AuthClient) Register(username, email, password string) (*models.Registe
 	// Make API request
 	resp, err := c.Client.MakeRequest("POST", "/auth/register", regReq, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	// Check if registration was successful
 	if !resp.Success {
-		return nil, errors.New(resp.Error)
+		return errors.New(resp.Error)
 	}
 
-	// Extract registration response
-	var regResp models.RegisterResponse
-
-	// Convert the data to proper structure
-	respData, err := json.Marshal(resp.Data)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := json.Unmarshal(respData, &regResp); err != nil {
-		return nil, err
-	}
-
-	return &regResp, nil
+	return nil
 }
 
 // Logout sends a logout request to the API
-func (c *AuthClient) Logout(sessionCookie *http.Cookie, csrfToken string) error {
-	// Create headers with CSRF token
-	headers := map[string]string{
-		"X-CSRF-Token": csrfToken,
-	}
-
-	// Make API request with session cookie and CSRF token
-	resp, err := c.Client.MakeRequestWithHeaders("POST", "/auth/logout", nil, []*http.Cookie{sessionCookie}, headers)
+func (c *AuthClient) Logout(sessionCookie *http.Cookie) error {
+	// Make API request with session cookie
+	resp, err := c.Client.MakeRequest("POST", "/auth/logout", nil, []*http.Cookie{sessionCookie})
 	if err != nil {
 		return err
 	}
@@ -112,13 +94,4 @@ func (c *AuthClient) Logout(sessionCookie *http.Cookie, csrfToken string) error 
 	}
 
 	return nil
-}
-
-// GetCSRFToken retrieves the CSRF token from a cookie
-func (c *AuthClient) GetCSRFToken(r *http.Request) string {
-	csrfCookie, err := r.Cookie("csrf_token")
-	if err != nil {
-		return ""
-	}
-	return csrfCookie.Value
 }

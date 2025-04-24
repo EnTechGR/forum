@@ -1,25 +1,19 @@
 package handlers
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 	"time"
 
+	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
 	"platform.zone01.gr/git/ychaniot/forum/web/client"
 )
 
 func Register(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
-			// Get CSRF token from cookie (if exists)
-			csrfToken := authClient.GetCSRFToken(r)
-
-			// Render register form with CSRF token
-			data := map[string]interface{}{
-				"CSRFToken": csrfToken,
-			}
-			Templates.ExecuteTemplate(w, "register.html", data)
+			// Render register form
+			Templates.ExecuteTemplate(w, "register.html", nil)
 			return
 		}
 
@@ -27,7 +21,7 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
@@ -46,23 +40,12 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 				return
 			}
 
-			// Call the client to register, receiving CSRF token
-			regResp, err := authClient.Register(username, email, password)
+			// Call the client to register
+			err := authClient.Register(username, email, password)
 			if err != nil {
 				http.Error(w, "Registration failed: "+err.Error(), http.StatusBadRequest)
 				return
 			}
-
-			// Set CSRF token cookie
-			http.SetCookie(w, &http.Cookie{
-				Name:     "csrf_token",
-				Value:    regResp.CSRFToken,
-				Path:     "/",
-				Expires:  time.Now().Add(24 * time.Hour),
-				HttpOnly: false, // Allow JavaScript access
-				Secure:   r.TLS != nil,
-				SameSite: http.SameSiteStrictMode,
-			})
 
 			// Redirect to login page
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
@@ -70,21 +53,21 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 		}
 
 		// If not GET or POST, return method not allowed
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 	}
 }
 
 func Login(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
-			// Get CSRF token from cookie (if exists)
-			csrfToken := authClient.GetCSRFToken(r)
 
-			// Render login form with CSRF token
-			data := map[string]interface{}{
-				"CSRFToken": csrfToken,
+			// check if a user is logged in
+			user := middleware.GetCurrentUser(r)
+			if user != nil {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
 			}
-			Templates.ExecuteTemplate(w, "login.html", data)
+			// Render login form
+			Templates.ExecuteTemplate(w, "login.html", nil)
 			return
 		}
 
@@ -92,7 +75,7 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 		if r.Method == http.MethodPost {
 			// Parse form data
 			if err := r.ParseForm(); err != nil {
-				http.Error(w, "Failed to parse form", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Failed to parse form")
 				return
 			}
 
@@ -105,36 +88,21 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 				return
 			}
 
-			loginResp, err := authClient.Login(email, password)
+			// Call the client to login
+			sessionID, err := authClient.Login(email, password)
 			if err != nil {
 				http.Error(w, "Login failed: "+err.Error(), http.StatusUnauthorized)
 				return
 			}
 
-			// Debug information
-			fmt.Printf("Setting cookies - Session ID: %s, CSRF Token: %s\n",
-				loginResp.SessionID, loginResp.CSRFToken)
-
 			// Set the session cookie
 			http.SetCookie(w, &http.Cookie{
 				Name:     "session_id",
-				Value:    loginResp.SessionID,
+				Value:    sessionID,
 				Path:     "/",
 				Expires:  time.Now().Add(24 * time.Hour),
 				HttpOnly: true,
-				Secure:   r.TLS != nil,
-				SameSite: http.SameSiteStrictMode,
-			})
-
-			// Set the CSRF token cookie
-			http.SetCookie(w, &http.Cookie{
-				Name:     "csrf_token",
-				Value:    loginResp.CSRFToken,
-				Path:     "/",
-				Expires:  time.Now().Add(24 * time.Hour),
-				HttpOnly: false, // Allow JavaScript access
-				Secure:   r.TLS != nil,
-				SameSite: http.SameSiteStrictMode,
+				Secure:   false,
 			})
 
 			// Redirect to home page
@@ -143,7 +111,7 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 		}
 
 		// If not GET or POST, return method not allowed
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 	}
 }
 
@@ -151,7 +119,7 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Only allow POST requests
 		if r.Method != http.MethodPost {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			RenderErrorTemplate(w, http.StatusMethodNotAllowed, "Method not allowed")
 			return
 		}
 
@@ -163,33 +131,21 @@ func Logout(authClient *client.AuthClient) http.HandlerFunc {
 			return
 		}
 
-		// Get CSRF token from cookie
-		csrfToken := authClient.GetCSRFToken(r)
-
-		// Call the client to logout with CSRF token
-		err = authClient.Logout(sessionCookie, csrfToken)
+		// Call the client to logout
+		err = authClient.Logout(sessionCookie)
 		if err != nil {
 			// Even if API logout fails, continue with local logout
 			// But log the error
 			log.Printf("API logout failed: %v", err)
 		}
 
-		// Clear the session cookie
+		// Always clear the cookie on the web server
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    "",
 			Path:     "/",
 			MaxAge:   -1,
 			HttpOnly: true,
-		})
-
-		// Clear the CSRF token cookie
-		http.SetCookie(w, &http.Cookie{
-			Name:     "csrf_token",
-			Value:    "",
-			Path:     "/",
-			MaxAge:   -1,
-			HttpOnly: false,
 		})
 
 		// Redirect to home page

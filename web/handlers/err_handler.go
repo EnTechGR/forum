@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"net/http" // Package for handling HTTP requests and responses
+	"net/http"
 )
 
 // RenderErrorTemplate renders the "errors.html" template with a given status code and error message

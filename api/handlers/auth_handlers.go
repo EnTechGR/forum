@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"platform.zone01.gr/git/ychaniot/forum/api/errors"
+	"platform.zone01.gr/git/ychaniot/forum/api/middleware"
 	"platform.zone01.gr/git/ychaniot/forum/api/models"
 	"platform.zone01.gr/git/ychaniot/forum/api/services"
 	"platform.zone01.gr/git/ychaniot/forum/api/utils"
@@ -62,22 +63,8 @@ func RegisterUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
-		// Generate a CSRF token for the user
-		csrfToken := utils.GenerateCSRFToken()
-		// Set CSRF token cookie
-		utils.SetCSRFCookie(w, r, csrfToken)
-
-		// Include the CSRF token in the response
-		responseUser := struct {
-			*models.User
-			CSRFToken string `json:"csrf_token"`
-		}{
-			User:      user,
-			CSRFToken: csrfToken,
-		}
-
 		// Return success response
-		utils.RespondWithSuccess(w, http.StatusCreated, responseUser)
+		utils.RespondWithSuccess(w, http.StatusCreated, user)
 	}
 }
 
@@ -125,32 +112,21 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
+		// Create a new session
 		session, err := AuthService.CreateSession(user.ID, r.RemoteAddr)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, errors.ErrSessionCreate.Error())
 			return
 		}
 
-		// Set the session cookie properly
+		// Set the session cookie
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    session.SessionID,
 			Path:     "/",
 			Expires:  session.ExpiresAt,
 			HttpOnly: true,
-			Secure:   r.TLS != nil,
-			SameSite: http.SameSiteStrictMode,
-		})
-
-		// Generate and set CSRF token cookie separately
-		csrfToken := utils.GenerateCSRFToken()
-		http.SetCookie(w, &http.Cookie{
-			Name:     "csrf_token",
-			Value:    csrfToken,
-			Path:     "/",
-			MaxAge:   3600, // 1 hour
-			HttpOnly: false,
-			Secure:   r.TLS != nil,
+			Secure:   r.TLS != nil, // Set Secure flag if TLS is enabled
 			SameSite: http.SameSiteStrictMode,
 		})
 
@@ -158,7 +134,6 @@ func LoginUser(AuthService *services.AuthService) http.HandlerFunc {
 		response := models.LoginResponse{
 			User:      *user,
 			SessionID: session.SessionID,
-			CSRFToken: csrfToken,
 		}
 		utils.RespondWithSuccess(w, http.StatusOK, response)
 	}
@@ -189,7 +164,7 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 			return
 		}
 
-		// Clear the session cookie
+		// Clear the cookie
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    "",
@@ -198,9 +173,27 @@ func LogoutUser(AuthService *services.AuthService) http.HandlerFunc {
 			HttpOnly: true,
 		})
 
-		// Clear the CSRF cookie
-		utils.ClearCSRFCookie(w)
-
 		utils.RespondWithSuccess(w, http.StatusOK, nil)
+	}
+}
+
+// GetCurrentUser returns information about the currently authenticated user
+func GetCurrentUser(AuthService *services.AuthService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Allow only post method
+		if r.Method != http.MethodPost {
+			utils.RespondWithError(w, http.StatusMethodNotAllowed, errors.ErrNotAllowed.Error())
+			return
+		}
+
+		// The user will already be in the context thanks to the RequireAuth middleware
+		user := middleware.GetCurrentUser(r)
+		if user == nil {
+			utils.RespondWithError(w, http.StatusUnauthorized, errors.ErrRequireAuth.Error())
+			return
+		}
+
+		// Return the user data
+		utils.RespondWithSuccess(w, http.StatusOK, user)
 	}
 }

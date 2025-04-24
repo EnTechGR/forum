@@ -101,20 +101,9 @@ func (c *PostClient) GetPostsByCategory(categoryID string) ([]models.PostRespons
 }
 
 // CreatePost creates a new post
-func (c *PostClient) CreatePost(post models.CreatePostRequest, sessionCookie *http.Cookie, csrfToken string) (*models.PostResponse, error) {
-	// Create headers with CSRF token
-	headers := map[string]string{
-		"X-CSRF-Token": csrfToken,
-	}
-
-	// Make API request with CSRF token
-	resp, err := c.Client.MakeRequestWithHeaders(
-		"POST",
-		"/posts",
-		post,
-		[]*http.Cookie{sessionCookie},
-		headers,
-	)
+func (c *PostClient) CreatePost(post models.CreatePostRequest, sessionCookie *http.Cookie) (*models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("POST", "/posts", post, []*http.Cookie{sessionCookie})
 	if err != nil {
 		return nil, err
 	}
@@ -139,20 +128,9 @@ func (c *PostClient) CreatePost(post models.CreatePostRequest, sessionCookie *ht
 }
 
 // GetUserPosts retrieves posts by user
-func (c *PostClient) GetUserPosts(sessionCookie *http.Cookie, csrfToken string) ([]models.PostResponse, error) {
-	// Create headers with CSRF token
-	headers := map[string]string{
-		"X-CSRF-Token": csrfToken,
-	}
-
-	// Make API request with CSRF token
-	resp, err := c.Client.MakeRequestWithHeaders(
-		"GET",
-		"/user/posts",
-		nil,
-		[]*http.Cookie{sessionCookie},
-		headers,
-	)
+func (c *PostClient) GetUserPosts(sessionCookie *http.Cookie) ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/user/posts", nil, []*http.Cookie{sessionCookie})
 	if err != nil {
 		return nil, err
 	}
@@ -177,20 +155,9 @@ func (c *PostClient) GetUserPosts(sessionCookie *http.Cookie, csrfToken string) 
 }
 
 // GetUserLikedPosts retrieves posts liked by user
-func (c *PostClient) GetUserLikedPosts(sessionCookie *http.Cookie, csrfToken string) ([]models.PostResponse, error) {
-	// Create headers with CSRF token
-	headers := map[string]string{
-		"X-CSRF-Token": csrfToken,
-	}
-
-	// Make API request with CSRF token
-	resp, err := c.Client.MakeRequestWithHeaders(
-		"GET",
-		"/user/liked-posts",
-		nil,
-		[]*http.Cookie{sessionCookie},
-		headers,
-	)
+func (c *PostClient) GetUserLikedPosts(sessionCookie *http.Cookie) ([]models.PostResponse, error) {
+	// Make API request
+	resp, err := c.Client.MakeRequest("GET", "/user/liked-posts", nil, []*http.Cookie{sessionCookie})
 	if err != nil {
 		return nil, err
 	}

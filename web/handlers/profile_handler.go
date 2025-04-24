@@ -17,36 +17,29 @@ func ProfilePage(postClient *client.PostClient) http.HandlerFunc {
 		// Get cookie to check if user is logged in
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			RenderErrorTemplate(w, http.StatusUnauthorized, "You are not logged in")
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		// Get CSRF token from context
-		var csrfToken string
-		if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-			csrfToken = tokenVal.(string)
-		}
-
-		// Get posts from API using the client with CSRF token
-		posts, err := postClient.GetUserPosts(sessionCookie, csrfToken)
+		// Get posts from API using the client
+		// Since we will show first the user's posts by default, we will pass the user's posts to the template
+		posts, err := postClient.GetUserPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
-		data := struct {
-			Posts     []models.PostResponse
-			ViewType  string
-			CSRFToken string
+		var data = struct {
+			Posts    []models.PostResponse
+			ViewType string
 		}{
-			Posts:     posts,
-			ViewType:  "posts", // Default view is "posts"
-			CSRFToken: csrfToken,
+			Posts:    posts,
+			ViewType: "posts", // Default view is "posts"
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
@@ -58,38 +51,28 @@ func GetUserPosts(postClient *client.PostClient) http.HandlerFunc {
 		// Get Cookie
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			http.Error(w, "You are not logged in", http.StatusUnauthorized)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		// Get CSRF token from form or context
-		var csrfToken string
-		if r.Method == http.MethodPost {
-			csrfToken = r.FormValue("csrf_token")
-		} else if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-			csrfToken = tokenVal.(string)
-		}
-
-		// Get posts from API using the client with CSRF token
-		posts, err := postClient.GetUserPosts(sessionCookie, csrfToken)
+		// Get posts from API using the client
+		posts, err := postClient.GetUserPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
-		data := struct {
-			Posts     []models.PostResponse
-			ViewType  string
-			CSRFToken string
+		var data = struct {
+			Posts    []models.PostResponse
+			ViewType string
 		}{
-			Posts:     posts,
-			ViewType:  "posts",
-			CSRFToken: csrfToken,
+			Posts:    posts,
+			ViewType: "posts",
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
@@ -101,38 +84,28 @@ func GetLikedPosts(postClient *client.PostClient) http.HandlerFunc {
 		// Get Cookie
 		sessionCookie, err := r.Cookie("session_id")
 		if err != nil {
-			http.Error(w, "You are not logged in", http.StatusUnauthorized)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		// Get CSRF token from form or context
-		var csrfToken string
-		if r.Method == http.MethodPost {
-			csrfToken = r.FormValue("csrf_token")
-		} else if tokenVal := r.Context().Value("CSRFToken"); tokenVal != nil {
-			csrfToken = tokenVal.(string)
-		}
-
-		// Get liked posts from API using the client with CSRF token
-		likedPosts, err := postClient.GetUserLikedPosts(sessionCookie, csrfToken)
+		// Get liked posts from API using the client
+		likedPosts, err := postClient.GetUserLikedPosts(sessionCookie)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
-		data := struct {
-			Posts     []models.PostResponse
-			ViewType  string
-			CSRFToken string
+		var data = struct {
+			Posts    []models.PostResponse
+			ViewType string
 		}{
-			Posts:     likedPosts,
-			ViewType:  "liked",
-			CSRFToken: csrfToken,
+			Posts:    likedPosts,
+			ViewType: "liked",
 		}
 
 		err = Templates.ExecuteTemplate(w, "profile.html", data)
 		if err != nil {
-			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Failed to render template")
 			return
 		}
 	}
