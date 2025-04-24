@@ -12,6 +12,11 @@ import (
 func Register(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
+			// if user is already logged in redirect to homepage
+			user := middleware.GetCurrentUser(r)
+			if user != nil {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+			}
 			// Render register form
 			Templates.ExecuteTemplate(w, "register.html", nil)
 			return
@@ -61,7 +66,7 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 
-			// check if a user is logged in
+			// if a user is logged in redirect to homepage
 			user := middleware.GetCurrentUser(r)
 			if user != nil {
 				http.Redirect(w, r, "/", http.StatusSeeOther)
