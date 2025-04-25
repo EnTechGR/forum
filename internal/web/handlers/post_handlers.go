@@ -134,7 +134,7 @@ func CreatePost(postClient *client.PostClient, categoryClient *client.CategoryCl
 
 			// Validate form data
 			if content == "" || len(categoryNames) == 0 {
-				http.Error(w, "Content, and category are required", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Content, and category are required")
 				return
 			}
 

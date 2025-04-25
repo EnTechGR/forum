@@ -37,18 +37,18 @@ func Register(authClient *client.AuthClient) http.HandlerFunc {
 
 			// Validate form data
 			if username == "" || email == "" || password == "" || confirmPassword == "" {
-				http.Error(w, "All fields are required", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "All fields are required")
 				return
 			}
 			if password != confirmPassword {
-				http.Error(w, "Passwords do not match", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Passwords do not match")
 				return
 			}
 
 			// Call the client to register
 			err := authClient.Register(username, email, password)
 			if err != nil {
-				http.Error(w, "Registration failed: "+err.Error(), http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Registration failed: "+err.Error())
 				return
 			}
 
@@ -89,14 +89,14 @@ func Login(authClient *client.AuthClient) http.HandlerFunc {
 
 			// Validate form data
 			if email == "" || password == "" {
-				http.Error(w, "Email and password are required", http.StatusBadRequest)
+				RenderErrorTemplate(w, http.StatusBadRequest, "Email and password are required")
 				return
 			}
 
 			// Call the client to login
 			sessionID, err := authClient.Login(email, password)
 			if err != nil {
-				http.Error(w, "Login failed: "+err.Error(), http.StatusUnauthorized)
+				RenderErrorTemplate(w, http.StatusUnauthorized, "Login failed: "+err.Error())
 				return
 			}
 
