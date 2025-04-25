@@ -22,7 +22,7 @@ func SetUpWebRoutes() http.Handler {
 	authMiddleware := middleware.NewAuthMiddleware(authClient)
 
 	// Serve static files
-	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("internal/web/static"))))
 
 	// public routes
 	mux.HandleFunc("/", handlers.HomePage(categoryClient, postClient))

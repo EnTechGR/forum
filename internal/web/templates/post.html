@@ -95,7 +95,15 @@
                             <h4 class="comment-form-title">Add comment</h4>
                             <form method="POST" action="/posts/{{.Post.ID}}/comment" style="padding: 0; background: transparent; border: 0;">
                                 <div class="form-group">
-                                    <textarea name="content" rows="3" required></textarea>
+                                    <textarea 
+                                        name="content" 
+                                        rows="3" 
+                                        required 
+                                        minlength="5" 
+                                        maxlength="500" 
+                                        style="resize: none;"
+                                        placeholder="Write your comment..."></textarea>
+                                    <small>5–500 characters.</small>
                                 </div>
                                 <button type="submit" class="btn">Submit</button>
                             </form>
