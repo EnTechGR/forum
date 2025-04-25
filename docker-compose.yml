@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  api:
+    container_name: forum-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    ports:
+      - "8080:8080"  # Exposing API on 8080
+    volumes:
+      - database-data:/app/database
+    environment:
+      - API_SERVER_HOST=0.0.0.0
+      - API_SERVER_PORT=8080
+    restart: unless-stopped
+
+  web:
+    container_name: forum-web
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    ports:
+      - "3001:3001"  # Exposing web server on 3001
+    environment:
+      - WEB_SERVER_HOST=0.0.0.0
+      - WEB_SERVER_PORT=3001
+      - BASE_URL=http://api:8080/api  # Internal Docker network URL for API container
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  database-data:
