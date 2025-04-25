@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post - Forum 01</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Forum 01</a>
+            <div class="navbar-nav">
+                <a href="/" class="nav-link">Home</a>
+                {{if .User}}
+                    <a href="/create-post" class="nav-link">New Post</a>
+                    <a href="/profile" class="nav-link">Profile</a>
+                    <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                        <button type="submit" class="btn">Logout</button>
+                    </form>
+                {{else}}
+                    <a href="/login" class="nav-link">Login</a>
+                    <a href="/register" class="nav-link">Register</a>
+                {{end}}
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <!-- Post details -->
+            <div class="post-detail">
+                <div class="post-meta">
+                    <span>{{.Post.Username}}</span>
+                    <span>{{.Post.CreatedAt.Format "02/01/2006 15:04"}}</span>
+                </div>
+                
+                <h2 class="post-title">{{.Post.Content}}</h2>
+                
+                {{if .Post.Categories}}
+                <div class="post-categories">
+                    {{range .Post.Categories}}
+                        <span class="category-tag">{{.Name}}</span>
+                    {{end}}
+                </div>
+                {{end}}
+                
+                <div class="post-stats">
+                    {{if .User}}
+                        <form method="POST" action="/posts/{{.Post.ID}}/reactions/1" class="reaction-form">
+                            <button type="submit" class="reaction-btn">{{.Post.Likes}} 👍</button>
+                        </form>
+                        <form method="POST" action="/posts/{{.Post.ID}}/reactions/2" class="reaction-form">
+                            <button type="submit" class="reaction-btn">{{.Post.Dislikes}} 👎</button>
+                        </form>
+                    {{else}}
+                        <span>{{.Post.Likes}} 👍</span>
+                        <span>{{.Post.Dislikes}} 👎</span>
+                    {{end}}
+                </div>
+                
+                <!-- Comments section -->
+                <div class="comments-section">
+                    <h3 class="section-title">Comments</h3>
+                    
+                    {{range .Post.Comments}}
+                        <div class="comment">
+                            <div class="comment-meta">
+                                <span>{{.Username}}</span>
+                                <span>{{.CreatedAt.Format "02/01/2006 15:04"}}</span>
+                            </div>
+                            <p class="comment-content">{{.Content}}</p>
+                            <div class="comment-reactions">
+                                {{if $.User}}
+                                    <form method="POST" action="/comments/{{.ID}}/reactions/1" class="reaction-form">
+                                        <button type="submit" class="reaction-btn">{{.Likes}} 👍</button>
+                                    </form>
+                                    <form method="POST" action="/comments/{{.ID}}/reactions/2" class="reaction-form">
+                                        <button type="submit" class="reaction-btn">{{.Dislikes}} 👎</button>
+                                    </form>
+                                {{else}}
+                                    <span>{{.Likes}} 👍</span>
+                                    <span>{{.Dislikes}} 👎</span>
+                                {{end}}
+                            </div>
+                        </div>
+                    {{else}}
+                        <p class="no-comments">No comments yet</p>
+                    {{end}}
+                    
+                    <!-- Comment form if logged in -->
+                    {{if .User}}
+                        <div class="comment-form">
+                            <h4 class="comment-form-title">Add comment</h4>
+                            <form method="POST" action="/posts/{{.Post.ID}}/comment" style="padding: 0; background: transparent; border: 0;">
+                                <div class="form-group">
+                                    <textarea 
+                                        name="content" 
+                                        rows="3" 
+                                        required 
+                                        minlength="5" 
+                                        maxlength="500" 
+                                        style="resize: none;"
+                                        placeholder="Write your comment..."></textarea>
+                                    <small>5–500 characters.</small>
+                                </div>
+                                <button type="submit" class="btn">Submit</button>
+                            </form>
+                        </div>
+                    {{else}}
+                        <div class="auth-footer">
+                            <a href="/login">Login to comment</a>
+                        </div>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Forum 01</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Version control
+.git
+.gitignore
+
+# Editor configurations
+.vscode
+
+# Documentation
+01_FORUM_DOCS/
+*.md
+
+# Test files
+**/*_test.go
+internal/api/repositories/test_helpers.go
+
+# Build artifacts
+build/
+bin/
+*.exe
+
+# App config examples
+.env.example

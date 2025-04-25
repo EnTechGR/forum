@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post - Forum 01</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Forum 01</a>
+            <div class="navbar-nav">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/create-post" class="nav-link active">New Post</a>
+                <a href="/profile" class="nav-link">Profile</a>
+                <form method="POST" action="/logout" style="display: inline; background: transparent; padding: 0; border: 0;">
+                    <button type="submit" class="btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <div class="create-post-container">
+                <h2 class="create-post-title">Create Post</h2>
+                
+                <form method="POST" action="/create-post" class="create-post-form">
+                    <div class="form-group">
+                        <label for="content">Your post</label>
+                        <textarea 
+                            id="content" 
+                            name="content" 
+                            rows="6" 
+                            placeholder="What's on your mind?" 
+                            required 
+                            minlength="5" 
+                            maxlength="500" 
+                            style="resize: none;"></textarea>
+                        <small>Must be between 5 and 500 characters.</small>
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label>Categories</label>
+                        <div class="categories-grid">
+                            {{range .Categories}}
+                                <label class="category-option">
+                                    <input type="checkbox" name="categories" value="{{.Name}}">
+                                    <span class="category-name">{{.Name}}</span>
+                                </label>
+                            {{end}}
+                        </div>
+                        <small>Select at least one category</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="create-post-button">Publish Post</button>
+                        <a href="/" class="cancel-button">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Forum 01</p>
+        </div>
+    </footer>
+</body>
+</html>
